@@ -1,0 +1,16 @@
+# Lefthook — git hooks for this repository.
+# Install hooks: lefthook install
+# Run manually:  lefthook run pre-commit
+# Check commands live in mise.toml; lefthook only routes git events.
+pre-commit:
+  parallel: true
+  commands:
+    fixtures-check:
+      glob: "fixtures.json"
+      run: ./bin/mise run fixtures:check
+    typos:
+      run: ./bin/mise run lint:typos -- {staged_files}
+commit-msg:
+  commands:
+    cog-verify:
+      run: ./bin/mise run commit:lint -- {1}
