@@ -25,7 +25,7 @@ lint, or write-once tag rules.
 | Asset | Threat (STRIDE) | Control |
 |---|---|---|
 | `main` branch and manifest | Tampering / deletion | Active `main-ruleset`: no force push, no deletion, signed commits, PR + `quality`, no bypass |
-| Fixture and E2E refs | Tampering / spoofing | Wildcard rulesets covering canonical branches, `e2e/*`, and E2E tags (planned) |
+| Fixture and E2E refs | Tampering / spoofing | Active wildcard rulesets: fixture branches require PR/signed/`quality`; `e2e/*` blocks force push; `*-e2e-*` tags block deletion/update |
 | Platform baseline and tooling | Tampering | Pinned `git::` include, committed `bin/mise`, four-platform `mise.lock`, no hardcoded tools |
 | Fixture workflow definitions | Tampering | SHA-pinned actions, digest-pinned images, platform `pin-lint` |
 | Self-test dispatch credential | Elevation / disclosure | Repository-scoped credential with minimum scopes; fork PRs skip remote dispatch |
@@ -50,7 +50,7 @@ lint, or write-once tag rules.
 The repository is public so GitHub rulesets evaluate `github.ref_protected` as
 true on covered refs.
 
-The active `main-ruleset` enforces:
+The active `main-ruleset` (`29690451`) enforces:
 
 - deletion blocked;
 - force push / non-fast-forward blocked;
@@ -59,10 +59,20 @@ The active `main-ruleset` enforces:
 - pull request required, with only `squash` and `rebase` allowed;
 - zero bypass actors.
 
-Wildcard rulesets for canonical fixture branches, `e2e/*`, and E2E tag patterns
-are required before live self-test runs. A missing or inactive ruleset would
-cause `attest`, `verify`, and `publish` to skip, so the harness must fail if the
-ref is not protected.
+Active wildcard rulesets cover fixture refs, all with zero bypass actors:
+
+- `fixture-branches-ruleset` (`29696605`) protects `app`, `single-image`,
+  `positive-vex`, and `negative-*` branches with deletion and force-push blocks,
+  required signed commits, required pull requests restricted to `squash` and
+  `rebase`, and strict required `quality`.
+- `e2e-branches-ruleset` (`29696604`) protects `e2e/*` and nested
+  `e2e/<run-id>/<fixture>` branches with a non-fast-forward block. Ephemeral
+  branches intentionally allow deletion so the harness can clean up after a run.
+- `e2e-tags-ruleset` (`29696603`) protects `*-e2e-*` tags with deletion and
+  non-fast-forward blocks so run tags stay write-once.
+
+A missing or inactive ruleset would cause `attest`, `verify`, and `publish` to
+skip, so the harness must still fail if the target ref is not protected.
 
 ### 3.3 Immutable inputs and tooling
 
@@ -140,7 +150,7 @@ reviewed.
 | PRD requirement | Control |
 |---|---|
 | FL-1–FL-6 (metadata `main`, fixture root, manifest) | Metadata-only `main`; `fixtures.json` manifest; `fixtures:check` schema validation |
-| RP-1–RP-6 (refs, tags, protection, dispatch) | `main-ruleset`; wildcard fixture/tag rulesets (planned); unique write-once E2E tags; scoped self-test credential |
+| RP-1–RP-6 (refs, tags, protection, dispatch) | `main-ruleset`; active fixture-branch, `e2e`-branch, and E2E-tag wildcard rulesets; unique write-once E2E tags; scoped self-test credential |
 | TH-1–TH-8 (pinned tooling, commits, secrets) | `bin/mise`, pinned baseline include, `mise.lock`, signed Conventional Commits, metadata CI, synthetic negative-secret pattern |
 | EA-1–EA-6 (exact assertions) | `fixtures.json` manifest, `fixtures:check`, `ci-gates` self-test harness |
 | ST-1–ST-5 (gate and trust boundary) | Protected rulesets, independent `consumer-verify.yml`, least-privilege fixture workflows, no platform scripts |

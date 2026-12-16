@@ -137,7 +137,7 @@ Local ADR-0002 defines the ref and protection model:
 - E2E tags are unique per run, OCI-valid (no `/`), write-once, and never moved.
 - The repository is public so GitHub rulesets make `github.ref_protected` true.
 
-The active `main-ruleset` protects the default branch with:
+The active `main-ruleset` (`29690451`) protects the default branch with:
 
 - deletion blocked;
 - non-fast-forward pushes blocked;
@@ -147,8 +147,26 @@ The active `main-ruleset` protects the default branch with:
 - no bypass actors.
 
 `CodeQL` is not required on this repository because no CodeQL workflow exists
-here. Wildcard rulesets covering canonical fixture branches, `e2e/*`, and E2E
-tag patterns remain a planned prerequisite for live E2E runs (ADR-0002).
+here.
+
+Three active wildcard rulesets cover fixture refs with no bypass actors:
+
+- `fixture-branches-ruleset` (`29696605`, branches) covers `app`,
+  `single-image`, `positive-vex`, and `negative-*`. It blocks deletion and
+  non-fast-forward pushes, requires signed commits, requires a pull request with
+  only `squash` and `rebase` merge methods, and requires strict `quality` before
+  merge.
+- `e2e-branches-ruleset` (`29696604`, branches) covers `e2e/*` and nested
+  `e2e/<run-id>/<fixture>` refs. It blocks non-fast-forward pushes; deletion
+  stays allowed so the self-test can clean up ephemeral branches. It does not
+  require signatures, pull requests, or status checks because the harness
+  pushes ephemeral branches directly and they are never merged.
+- `e2e-tags-ruleset` (`29696603`, tags) covers `*-e2e-*`. It blocks tag deletion
+  and non-fast-forward updates so E2E release tags stay write-once.
+
+`gh ruleset check` was used to confirm that `app`, `single-image`,
+`negative-consumer-verify`, and `e2e/20261216-abc/single-image` resolve to the
+expected active rules.
 
 The `ci-gates` self-test credential is scoped to this repository only:
 `contents: write` and `pull_requests: write` to create ephemeral branches and
@@ -196,8 +214,8 @@ a run pass.
 | Pinned `bin/mise`, baseline include, four-platform `mise.lock` | Implemented |
 | Metadata CI (`quality`) | Implemented and passing |
 | Default-branch ruleset on `main` | Implemented |
-| Canonical fixture branches | Planned |
-| Wildcard rulesets for fixture branches, `e2e/*`, and E2E tags | Planned |
+| Canonical fixture branches | Planned; wait for platform `v1` |
+| Wildcard rulesets for fixture branches, `e2e/*`, and E2E tags | Implemented |
 | `ci-gates` `self-test` harness integration | Planned in `ci-gates` |
 | Live `single-image` protected-tag E2E | Planned |
 | Negative fixtures and independent verification failures | Planned |
