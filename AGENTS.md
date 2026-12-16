@@ -8,7 +8,8 @@ own branch as a complete consumer root.
 
 The platform's
 [ADR-0014](https://github.com/richardmoalic/ci-gates/blob/main/.agent/decisions/0014-fixture-consumers-and-self-test.md)
-is authoritative for the overall fixture architecture. Local decisions live in
+is authoritative for the overall fixture architecture. Repository requirements
+live in [`docs/PRD.md`](docs/PRD.md); local decisions live in
 [`.agent/decisions/`](.agent/decisions/README.md).
 
 ## 2. Rules
@@ -39,6 +40,7 @@ main:
   .agent/decisions/        # local ADRs
   .agent/branches/         # branch task lists
   .github/workflows/ci.yml # metadata validation
+  docs/PRD.md              # repository requirements and acceptance criteria
   fixtures.json            # fixture manifest
   mise.toml                # pinned ci-gates baseline include
   mise.lock

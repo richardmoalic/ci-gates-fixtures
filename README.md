@@ -16,8 +16,9 @@ protected-ref paths as real consumers.
 - `<fixture>-e2e-<run-id>` — unique protected E2E tags; write-once and never
   reused.
 
-See the [local ADRs](.agent/decisions/README.md) for the layout, ref, manifest,
-and tooling decisions.
+See the [PRD](docs/PRD.md) for requirements and acceptance criteria, and the
+[local ADRs](.agent/decisions/README.md) for the layout, ref, manifest, and
+tooling decisions.
 
 ## Fixtures
 
@@ -48,8 +49,8 @@ multi-target pipeline outputs.
 ```
 
 `mise.toml` includes the `ci-gates` baseline manifest at a pinned `git::` ref.
-This bootstrap metadata branch pins a full commit SHA while no `v1` tag exists;
-canonical fixture branches will pin `?ref=v1` after release.
+The metadata branch pins a full commit SHA while no `v1` tag exists; canonical
+fixture branches will pin `?ref=v1` after release.
 
 ## Repository protection
 
