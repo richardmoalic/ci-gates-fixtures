@@ -14,4 +14,4 @@ jobs:
       actions: read
       contents: read
       security-events: write
-    uses: richardmoalic/ci-gates/.github/workflows/pipeline.yml@41a1e9098ed3f8d3d0c867d46b69148f7b094059
+    uses: richardmoalic/ci-gates/.github/workflows/pipeline-noncontainer.yml@ffb97167611b7611df041b8d28feb43cf1cece5f
