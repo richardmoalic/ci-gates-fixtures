@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "fixtures": [
+    {
+      "id": "app",
+      "branch": "app",
+      "status": "planned",
+      "kind": "positive",
+      "has_image": false,
+      "expected_failure": null,
+      "expected_jobs": {
+        "quality": "success",
+        "secret-scan": "success",
+        "build": "success",
+        "image": "skipped",
+        "scan": "success",
+        "attest": "skipped",
+        "verify": "skipped",
+        "publish": "skipped"
+      },
+      "expected_consumer_verify": "not_run",
+      "expected_artifacts": ["scan-results"]
+    },
+    {
+      "id": "single-image",
+      "branch": "single-image",
+      "status": "planned",
+      "kind": "positive",
+      "has_image": true,
+      "expected_failure": null,
+      "expected_jobs": {
+        "quality": "success",
+        "secret-scan": "success",
+        "build": "success",
+        "image": "success",
+        "scan": "success",
+        "attest": "success",
+        "verify": "success",
+        "publish": "success"
+      },
+      "expected_consumer_verify": "success",
+      "expected_artifacts": [
+        "scan-results",
+        "attest-results",
+        "verify-results",
+        "publish-results",
+        "consumer-verify-results"
+      ]
+    },
+    {
+      "id": "positive-vex",
+      "branch": "positive-vex",
+      "status": "planned",
+      "kind": "positive",
+      "has_image": true,
+      "expected_failure": null,
+      "expected_jobs": {
+        "quality": "success",
+        "secret-scan": "success",
+        "build": "success",
+        "image": "success",
+        "scan": "success",
+        "attest": "success",
+        "verify": "success",
+        "publish": "success"
+      },
+      "expected_consumer_verify": "not_run",
+      "expected_artifacts": [
+        "scan-results",
+        "attest-results",
+        "verify-results",
+        "publish-results"
+      ]
+    },
+    {
+      "id": "negative-contract",
+      "branch": "negative-contract",
+      "status": "planned",
+      "kind": "negative",
+      "has_image": false,
+      "expected_failure": "quality",
+      "expected_jobs": {
+        "quality": "failure",
+        "secret-scan": "skipped",
+        "build": "skipped",
+        "image": "skipped",
+        "scan": "skipped",
+        "attest": "skipped",
+        "verify": "skipped",
+        "publish": "skipped"
+      },
+      "expected_consumer_verify": "not_run",
+      "expected_artifacts": []
+    },
+    {
+      "id": "negative-pin",
+      "branch": "negative-pin",
+      "status": "planned",
+      "kind": "negative",
+      "has_image": false,
+      "expected_failure": "quality",
+      "expected_jobs": {
+        "quality": "failure",
+        "secret-scan": "skipped",
+        "build": "skipped",
+        "image": "skipped",
+        "scan": "skipped",
+        "attest": "skipped",
+        "verify": "skipped",
+        "publish": "skipped"
+      },
+      "expected_consumer_verify": "not_run",
+      "expected_artifacts": []
+    },
+    {
+      "id": "negative-lock",
+      "branch": "negative-lock",
+      "status": "planned",
+      "kind": "negative",
+      "has_image": false,
+      "expected_failure": "quality",
+      "expected_jobs": {
+        "quality": "failure",
+        "secret-scan": "skipped",
+        "build": "skipped",
+        "image": "skipped",
+        "scan": "skipped",
+        "attest": "skipped",
+        "verify": "skipped",
+        "publish": "skipped"
+      },
+      "expected_consumer_verify": "not_run",
+      "expected_artifacts": []
+    },
+    {
+      "id": "negative-secret",
+      "branch": "negative-secret",
+      "status": "planned",
+      "kind": "negative",
+      "has_image": false,
+      "expected_failure": "secret-scan",
+      "expected_jobs": {
+        "quality": "success",
+        "secret-scan": "failure",
+        "build": "skipped",
+        "image": "skipped",
+        "scan": "skipped",
+        "attest": "skipped",
+        "verify": "skipped",
+        "publish": "skipped"
+      },
+      "expected_consumer_verify": "not_run",
+      "expected_artifacts": []
+    },
+    {
+      "id": "negative-cve",
+      "branch": "negative-cve",
+      "status": "planned",
+      "kind": "negative",
+      "has_image": true,
+      "expected_failure": "scan",
+      "expected_jobs": {
+        "quality": "success",
+        "secret-scan": "success",
+        "build": "success",
+        "image": "success",
+        "scan": "failure",
+        "attest": "skipped",
+        "verify": "skipped",
+        "publish": "skipped"
+      },
+      "expected_consumer_verify": "not_run",
+      "expected_artifacts": ["scan-results"]
+    },
+    {
+      "id": "negative-vex",
+      "branch": "negative-vex",
+      "status": "planned",
+      "kind": "negative",
+      "has_image": true,
+      "expected_failure": "scan",
+      "expected_jobs": {
+        "quality": "success",
+        "secret-scan": "success",
+        "build": "success",
+        "image": "success",
+        "scan": "failure",
+        "attest": "skipped",
+        "verify": "skipped",
+        "publish": "skipped"
+      },
+      "expected_consumer_verify": "not_run",
+      "expected_artifacts": ["scan-results"]
+    },
+    {
+      "id": "negative-consumer-verify",
+      "branch": "negative-consumer-verify",
+      "status": "planned",
+      "kind": "verification",
+      "has_image": true,
+      "expected_failure": "consumer-verify",
+      "expected_jobs": {
+        "quality": "success",
+        "secret-scan": "success",
+        "build": "success",
+        "image": "success",
+        "scan": "success",
+        "attest": "success",
+        "verify": "success",
+        "publish": "success"
+      },
+      "expected_consumer_verify": "failure",
+      "expected_artifacts": [
+        "scan-results",
+        "attest-results",
+        "verify-results",
+        "publish-results",
+        "consumer-verify-results"
+      ]
+    }
+  ]
+}
