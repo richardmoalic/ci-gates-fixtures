@@ -38,6 +38,17 @@ tooling decisions.
 `multi-image` is deferred until `ci-gates` supports per-target artifact names and
 multi-target pipeline outputs.
 
+## Documentation
+
+Start with the [documentation index](docs/README.md):
+
+- [PRD](docs/PRD.md) — requirements and acceptance criteria
+- [Architecture](docs/architecture.md) — branch model, execution flow, manifest, refs, and protection
+- [Testing](docs/testing.md) — fixture matrix, assertions, and execution rules
+- [Security](docs/security.md) — trust model, controls, and credential scope
+- [Technical traps](docs/technical-traps.md) — known failure modes and fixes
+- [Delivery and acceptance](docs/delivery-and-acceptance.md) — milestones and Definition of Done
+
 ## Tooling
 
 ```bash

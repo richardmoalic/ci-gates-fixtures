@@ -209,6 +209,12 @@ Priority: **M** = Must (v1) · **S** = Should (v1.x) · **C** = Could (future).
 
 - [`README.md`](../README.md) — repository overview and fixture table
 - [`AGENTS.md`](../AGENTS.md) — repository rules and commands
+- [`docs/README.md`](README.md) — documentation index
+- [`architecture.md`](architecture.md) — repository model, execution flow, and protection
+- [`testing.md`](testing.md) — fixture matrix, assertions, and execution rules
+- [`security.md`](security.md) — trust model, controls, and credential scope
+- [`technical-traps.md`](technical-traps.md) — known failure modes and fixes
+- [`delivery-and-acceptance.md`](delivery-and-acceptance.md) — milestones and Definition of Done
 - [`.agent/decisions/`](../.agent/decisions/README.md) — local ADRs
 - [`fixtures.json`](../fixtures.json) — machine-readable fixture manifest
 - [`ci-gates` ADR-0014](https://github.com/richardmoalic/ci-gates/blob/main/.agent/decisions/0014-fixture-consumers-and-self-test.md) — fixture and self-test architecture
