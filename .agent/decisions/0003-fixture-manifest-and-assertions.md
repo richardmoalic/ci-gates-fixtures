@@ -23,7 +23,8 @@ Schema version 1 records, for each fixture:
 - `kind` — `positive`, `negative`, or `verification`.
 - `has_image` — whether the fixture builds a container image.
 - `expected_failure` — the expected failing pipeline job, or `null`.
-- `expected_jobs` — exact expected conclusions for the `ci-gates` pipeline jobs
+- `expected_jobs` — exact expected conclusions for the fixture's acceptance
+  trigger (a protected branch or tag run) across the `ci-gates` pipeline jobs
   (`quality`, `secret-scan`, `build`, `image`, `scan`, `attest`, `verify`,
   `publish`).
 - `expected_consumer_verify` — `success`, `failure`, or `not_run`.
