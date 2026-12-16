@@ -23,8 +23,8 @@ live in [`.agent/decisions/`](../.agent/decisions/README.md).
 | Pinned `bin/mise`, baseline include, `mise.lock` | Done | 21 tools, 84 platform entries; metadata pins `ci-gates` SHA while no `v1` tag exists |
 | Metadata CI (`quality`) | Done | Lock check, manifest check, spell check, actionlint |
 | `main` default-branch ruleset | Done | Deletion/non-fast-forward blocked, signed commits, strict `quality`, PR rule, no bypass |
-| Wildcard fixture/tag rulesets | Planned | Required before live attestation/promotion E2E |
-| Canonical fixture branches | Planned | `fixtures.json` entries are `planned` |
+| Wildcard fixture/tag rulesets | Done | Active rulesets for fixture branches (`29696605`), `e2e/*` (`29696604`), and `*-e2e-*` tags (`29696603`); no bypass actors |
+| Canonical fixture branches | Planned | Wait for platform `v1` per ADR-0002; `fixtures.json` entries are `planned` |
 | `ci-gates` `self-test` harness | Planned | External platform work |
 | Live protected-tag E2E and consumer verification | Planned | Blocked by fixture branches and rulesets |
 | `linux-x64` / `linux-arm64` execution matrix | Planned | Lockfile covers both architectures |
@@ -40,7 +40,7 @@ live in [`.agent/decisions/`](../.agent/decisions/README.md).
       workflows.
 - [ ] Canonical fixture branches exist for the v1 fixture set and match
       `fixtures.json`.
-- [ ] Wildcard rulesets protect canonical branches, `e2e/*`, and E2E tag
+- [x] Wildcard rulesets protect canonical branches, `e2e/*`, and E2E tag
       patterns.
 - [ ] `ci-gates` self-test dispatches fixtures, creates unique protected E2E
       tags, and asserts exact per-job conclusions and artifacts.
@@ -75,7 +75,7 @@ live in [`.agent/decisions/`](../.agent/decisions/README.md).
 
 Before declaring fixture support ready for `ci-gates` v1 validation:
 
-- [ ] `ci-gates-fixtures` has active wildcard rulesets for all fixture refs and
+- [x] `ci-gates-fixtures` has active wildcard rulesets for all fixture refs and
       E2E tags.
 - [ ] `single-image` has passed the full live release path at least once on a
       protected tag using a real protected `ci-gates` ref.

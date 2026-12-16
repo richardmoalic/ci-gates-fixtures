@@ -190,13 +190,13 @@ Priority: **M** = Must (v1) · **S** = Should (v1.x) · **C** = Could (future).
 
 ## 5. Acceptance Criteria
 
-- [ ] `main` contains README, AGENTS, ADRs, `fixtures.json`, pinned tooling, and
+- [x] `main` contains README, AGENTS, ADRs, `fixtures.json`, pinned tooling, and
       a passing metadata CI workflow.
-- [ ] `main` has an active default-branch ruleset blocking deletion and force
+- [x] `main` has an active default-branch ruleset blocking deletion and force
       pushes, requiring signed commits, `quality`, and pull requests.
 - [ ] Canonical fixture branches exist for the v1 fixture set and match
       `fixtures.json`.
-- [ ] Wildcard rulesets protect canonical branches, `e2e/*`, and E2E tag patterns.
+- [x] Wildcard rulesets protect canonical branches, `e2e/*`, and E2E tag patterns.
 - [ ] The `ci-gates` self-test dispatches canonical and SHA-pinned ephemeral
       fixtures, pushes unique protected E2E tags, and asserts exact jobs and
       artifacts.
