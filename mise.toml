@@ -1,6 +1,6 @@
 # Consumer root for the ci-gates single-image fixture branch (bootstrap phase).
 include = [
-  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=4caf029af612f6ead0ebe50a06b391dafc6c7817",
+  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=41a1e9098ed3f8d3d0c867d46b69148f7b094059",
 ]
 
 [settings]
