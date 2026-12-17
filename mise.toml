@@ -1,6 +1,6 @@
 # Consumer root for the ci-gates negative-cve fixture branch (bootstrap phase).
 include = [
-  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=1b9145e5687b7931431e3acb8035e4167cc22a8a",
+  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=bb3bdef4ba96c8da9f72c3ea0baa3f86a5ff5db8",
 ]
 
 [settings]
