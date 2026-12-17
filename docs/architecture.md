@@ -50,7 +50,7 @@ Each fixture branch is a complete consumer root:
 
 ```text
 <fixture branch>:
-  .github/workflows/ci.yml   # thin caller for ci-gates pipeline.yml
+  .github/workflows/ci.yml   # thin caller for ci-gates pipeline.yml (container) or pipeline-noncontainer.yml (non-container)
   .vex/vex.json              # optional OpenVEX policy
   Dockerfile                 # optional, digest-pinned for image fixtures
   bin/mise
@@ -64,14 +64,22 @@ Branch types:
 | Ref | Purpose | Platform pin |
 |---|---|---|
 | `main` | Repository metadata and fixture manifest | Full `ci-gates` SHA while no `v1` exists |
-| Canonical fixture branch (`app`, `single-image`, `positive-vex`, `negative-*`) | Long-lived compatibility fixture | `?ref=v1` and `@v1` once platform `v1` exists |
+| Canonical fixture branch (`app`, `single-image`, `positive-vex`, `negative-*`) | Long-lived compatibility fixture | `?ref=v1` and `@v1` once platform `v1` exists; full 40-character SHA while marked `bootstrap` |
 | `e2e/<run-id>/<fixture>` | Ephemeral candidate-commit test ref | Full 40-character `ci-gates` SHA |
 | `<fixture>-e2e-<run-id>` | Unique protected tag for publish and verification E2E | Full SHA branch content |
 
-Canonical fixture branches are not created as mutable stand-ins for a missing
-platform release. The bootstrap metadata branch pins the current `ci-gates`
-commit SHA (`4caf029af612f6ead0ebe50a06b391dafc6c7817`) so its metadata CI is
-reproducible today.
+Before platform `v1`, fixture branches may exist under their final canonical
+names as SHA-pinned bootstrap fixtures (ADR-0005). They pin the baseline
+include and reusable workflows to a full 40-character `ci-gates` commit SHA,
+are protected by the existing fixture-branch ruleset, and are marked
+`bootstrap` in `fixtures.json`. They are not the released compatibility
+baseline. After `v1`, promotion pull requests update them to `@v1`/`?ref=v1`,
+regenerate `mise.lock`, run the full pipeline, and mark them `active`.
+
+The bootstrap metadata branch also pins the current `ci-gates` commit SHA
+(`c23a0b115f1f9169cf5171ec216be03e08eeda07`) so its metadata CI is reproducible
+today. The two bootstrap fixture branches pin the same commit: `app` calls
+`pipeline-noncontainer.yml`, while `single-image` calls `pipeline.yml`.
 
 ## 3. Execution flow
 
@@ -85,16 +93,31 @@ The `ci-gates` `self-test` harness is planned. When implemented, it will:
 5. Optionally call `consumer-verify.yml` and assert positive or negative results.
 6. Assert exact expectations from `fixtures.json`, then clean up ephemeral refs.
 
-The fixture branch pipeline is the platform consumer pipeline:
+Container fixtures call the platform container pipeline:
 
 ```text
 quality -> secret-scan -> build -> image -> scan -> attest -> verify -> publish
 ```
 
-- `app` leaves `image_name` empty, so `image`, `attest`, `verify`, and `publish`
-  skip cleanly.
-- `single-image` runs the full container path on a protected tag and then calls
-  `consumer-verify.yml` from the same fixture workflow.
+Non-container fixtures call `pipeline-noncontainer.yml`:
+
+```text
+quality -> secret-scan -> build -> scan
+```
+
+- `app` calls `pipeline-noncontainer.yml` with only `actions: read`,
+  `contents: read`, and `security-events: write`. It has no image, attest,
+  verify, or publish jobs; the manifest keeps all eight job keys and treats the
+  absent container-only jobs as `skipped`. Its bootstrap PR, protected-branch
+  run `50043468279`, and final cleaned protected-branch run `50044079777` all
+  passed quality, secret-scan, build, and scan.
+- `single-image` calls `pipeline.yml` and runs the full container path on a
+  protected tag, then calls `consumer-verify.yml` from the same fixture workflow.
+  Its bootstrap protected-branch run `49828095745` and final cleaned
+  protected-branch run `50044164096` both passed quality, secret-scan, build,
+  image, scan, attest, and verify (publish and independent verification skipped
+  on branch push); tag publication and independent verification remain
+  pending.
 - Negative fixtures expect the intended gate to fail after all upstream stages
   pass.
 - `negative-consumer-verify` keeps the pipeline green and expects independent
@@ -103,26 +126,33 @@ quality -> secret-scan -> build -> image -> scan -> attest -> verify -> publish
 `publish` only runs on protected Git tags. Branch dispatch can exercise
 `attest` and `verify` on protected branches, but not `publish`; the self-test
 must use a protected tag for release promotion and independent verification.
+GitHub validates reusable-workflow permissions at startup, even for skipped
+jobs; non-container fixtures must never add `packages` or `id-token` requests to
+their entry path (platform ADR-0015).
 
 ## 4. Manifest model
 
-`fixtures.json` on `main` uses schema version 1. Each fixture records:
+`fixtures.json` on `main` uses schema version 2. Each fixture records:
 
 - `id` and `branch` — unique fixture name and canonical branch;
-- `status` — `planned`, `active`, or `deferred`;
+- `status` — `planned`, `bootstrap`, `active`, or `deferred`;
 - `kind` — `positive`, `negative`, or `verification`;
 - `has_image` — whether the fixture builds a container image;
 - `expected_failure` — expected failing job, or `null`;
 - `expected_jobs` — exact conclusions for `quality`, `secret-scan`, `build`,
-  `image`, `scan`, `attest`, `verify`, and `publish`;
+  `image`, `scan`, `attest`, `verify`, and `publish`; for a non-container entry,
+  container-only jobs absent from that entry are asserted as `skipped`;
 - `expected_consumer_verify` — `success`, `failure`, or `not_run`;
 - `expected_artifacts` — artifacts the acceptance run must preserve.
 
-The metadata CI task `fixtures:check` validates schema version, unique IDs and
-branches, allowed status/kind values, exact pipeline job keys and conclusions,
-consumer verification values, and artifact array shape. The `ci-gates`
-self-test must still fail when a manifest entry references a missing branch or
-a fixture branch is missing from the manifest.
+The metadata CI task `fixtures:check` validates schema version 2, unique IDs
+and branches, allowed status/kind values, exact pipeline job keys and
+conclusions, consumer verification values, and artifact array shape. The
+`ci-gates` self-test must still fail when a manifest entry references a missing
+branch or a fixture branch is missing from the manifest.
+
+`bootstrap` status is reserved for pre-v1 branches pinned to a full `ci-gates`
+SHA; `active` means the canonical `@v1` baseline after promotion (ADR-0005).
 
 `multi-image` is intentionally absent until `ci-gates` supports per-target
 artifact names and multi-target pipeline outputs (ADR-0001).
@@ -132,6 +162,8 @@ artifact names and multi-target pipeline outputs (ADR-0001).
 Local ADR-0002 defines the ref and protection model:
 
 - Canonical fixtures pin `@v1`/`?ref=v1` once platform `v1` exists.
+- Pre-v1 bootstrap fixtures keep canonical branch names but pin a full
+  40-character `ci-gates` SHA and are marked `bootstrap` (ADR-0005).
 - Ephemeral E2E branches pin the full `ci-gates` commit SHA and use
   Conventional Commit messages so platform commit lint stays enabled.
 - E2E tags are unique per run, OCI-valid (no `/`), write-once, and never moved.
@@ -154,8 +186,10 @@ Three active wildcard rulesets cover fixture refs with no bypass actors:
 - `fixture-branches-ruleset` (`29696605`, branches) covers `app`,
   `single-image`, `positive-vex`, and `negative-*`. It blocks deletion and
   non-fast-forward pushes, requires signed commits, requires a pull request with
-  only `squash` and `rebase` merge methods, and requires strict `quality` before
-  merge.
+  only `squash` and `rebase` merge methods, and requires the strict consumer
+  check context `ci / quality / quality` before merge. The metadata `main`
+  ruleset separately requires `quality`; the fixture ruleset must not use that
+  metadata context.
 - `e2e-branches-ruleset` (`29696604`, branches) covers `e2e/*` and nested
   `e2e/<run-id>/<fixture>` refs. It blocks non-fast-forward pushes; deletion
   stays allowed so the self-test can clean up ephemeral branches. It does not
@@ -178,8 +212,9 @@ PR-triggered checks, plus `actions: read` to observe runs. Fork PRs to
 - `bin/mise` is the same pinned wrapper used by `ci-gates`; fixture branches
   inherit it and must not replace it with a floating download.
 - `mise.toml` includes the `ci-gates` baseline manifest through a pinned
-  `git::` reference. The metadata branch pins a full SHA while no `v1` tag
-  exists; canonical fixture branches pin `?ref=v1` after release.
+  `git::` reference. The metadata branch and pre-v1 bootstrap fixture branches
+  pin a full SHA while no `v1` tag exists; canonical fixture branches pin
+  `?ref=v1` after release.
 - `mise.lock` is committed with `linux-x64`, `linux-arm64`, `macos-x64`, and
   `macos-arm64`. The metadata lock currently contains 21 tools and 84 platform
   entries.
@@ -210,14 +245,14 @@ a run pass.
 | Area | Status |
 |---|---|
 | Metadata branch (`README`, `AGENTS`, ADRs, PRD, docs) | Implemented |
-| `fixtures.json` manifest and metadata validation | Implemented for planned fixtures |
+| `fixtures.json` manifest and metadata validation | Implemented for schema v2 |
 | Pinned `bin/mise`, baseline include, four-platform `mise.lock` | Implemented |
 | Metadata CI (`quality`) | Implemented and passing |
 | Default-branch ruleset on `main` | Implemented |
-| Canonical fixture branches | Planned; wait for platform `v1` |
-| Wildcard rulesets for fixture branches, `e2e/*`, and E2E tags | Implemented |
+| Canonical fixture branches | Bootstrap branches live for `single-image` and `app`; cleanup PRs #8/#9 merged; final cleaned protected-branch runs `50044164096` (quality through verify) and `50044079777` (quality, secret-scan, build, scan) passed with minimal permissions; remaining fixtures planned |
+| Wildcard rulesets for fixture branches, `e2e/*`, and E2E tags | Implemented; fixture branches require `ci / quality / quality` |
 | `ci-gates` `self-test` harness integration | Planned in `ci-gates` |
-| Live `single-image` protected-tag E2E | Planned |
+| Live `single-image` protected-tag E2E | Planned; protected-branch build-through-verify passed |
 | Negative fixtures and independent verification failures | Planned |
 | `multi-image` fixture | Deferred until platform artifact isolation lands |
 
@@ -227,4 +262,6 @@ a run pass.
 - Local ADR-0002: canonical fixtures pin `@v1`; self-test refs pin the ci-gates SHA
 - Local ADR-0003: `fixtures.json` manifests expected jobs and negative-fixture intent
 - Local ADR-0004: fixture branches consume the ci-gates baseline with a pinned wrapper and lockfile
+- Local ADR-0005: pre-v1 SHA-pinned bootstrap fixture branches
 - `ci-gates` ADR-0014: fixture consumer repositories and self-test harness
+- `ci-gates` ADR-0015: permission-profile entry workflows for reusable calls

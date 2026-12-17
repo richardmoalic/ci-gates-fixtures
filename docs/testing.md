@@ -21,7 +21,7 @@ failing for the intended reason.
 | Layer | What | Runs |
 |---|---|---|
 | Metadata validation | `fixtures.json` shape, lockfile sync, spelling, workflow lint | Every PR and push to `main` |
-| Fixture pipeline E2E | A complete consumer branch through `ci-gates` pipeline | PR / protected branch / tag dispatch (planned) |
+| Fixture pipeline E2E | A complete consumer branch through `ci-gates` `pipeline.yml` (container) or `pipeline-noncontainer.yml` (minimal-permission non-container) | PR / protected branch / tag dispatch (bootstrap `app` and `single-image` live; full harness planned) |
 | Negative security/policy | Missing task, floating pin, lock drift, secret leak, unexempted CVE, invalid VEX, bad verification inputs | Fixture branches and self-test (planned) |
 | Self-test assertions | Exact per-job conclusions and artifacts from `fixtures.json` | `ci-gates` PR and release tags (planned) |
 | Release E2E | Protected tag promotion and independent `consumer-verify.yml` | Release candidate runs (planned) |
@@ -42,11 +42,14 @@ Run from `main` or any docs/config PR:
 Metadata CI also runs these checks on every pull request. `fixtures:check`
 validates:
 
-- `schema_version == 1`;
+- `schema_version == 2`;
 - non-empty `fixtures` array;
 - unique fixture IDs and branches;
-- allowed `status`, `kind`, and `expected_consumer_verify` values;
-- exact `expected_jobs` keys for the eight pipeline jobs;
+- allowed `status` (`planned`, `bootstrap`, `active`, `deferred`), `kind`, and
+  `expected_consumer_verify` values;
+- exact `expected_jobs` keys for the eight pipeline jobs; for
+  `pipeline-noncontainer.yml` fixtures, container-only jobs absent from the
+  entry are still listed and asserted as `skipped` (platform ADR-0015);
 - allowed job conclusions: `success`, `failure`, `skipped`;
 - artifact list shape.
 
@@ -57,8 +60,8 @@ metadata `mise.toml` includes and workflow actions are pinned.
 
 | Fixture | Shape | Expected outcome | Primary assertion |
 |---|---|---|---|
-| `app` | Non-container app | Pipeline passes; image, attest, verify, publish skip | Non-container skip path is clean |
-| `single-image` | One container image + same-run `consumer-verify.yml` | Full pipeline and verification pass | Build → image → SBOM/scan → attest → verify → publish digest → independent verify |
+| `app` | Non-container app calling `pipeline-noncontainer.yml` with minimal permissions | quality, secret-scan, build, scan pass; image, attest, verify, publish absent/skipped | No `packages` or `id-token` permissions requested; scan gate passes |
+| `single-image` | One container image calling `pipeline.yml` + same-run `consumer-verify.yml` | Full pipeline and verification pass | Build → image → SBOM/scan → attest → verify → publish digest → independent verify; protected-branch build-through-verify passed at bootstrap |
 | `positive-vex` | Image with known fixed HIGH/CRITICAL CVE and valid `.vex/vex.json` | Pipeline passes | Matching `not_affected` statement suppresses the finding and is summarized |
 | `negative-contract` | Missing `ci:test` | `quality` fails; later jobs skip | Explicit contract error names the task |
 | `negative-pin` | Floating action / `:latest` / unpinned include | `quality` fails; later jobs skip | `pin-lint` blocks the input |
@@ -77,7 +80,8 @@ than silently omitted from planning.
 The `ci-gates` self-test must assert against `fixtures.json`:
 
 1. Every expected pipeline job has the exact conclusion (`success`, `failure`,
-   or `skipped`).
+   or `skipped`). Container-only stages absent from `pipeline-noncontainer.yml`
+   are treated as `skipped` for non-container fixtures.
 2. Every negative fixture has all upstream jobs passing and only the intended
    gate failing.
 3. Every applicable positive job passes; intentionally skipped stages are
@@ -93,7 +97,10 @@ The `ci-gates` self-test must assert against `fixtures.json`:
 
 ## 6. Fixture execution rules
 
-- Canonical branches pin `@v1`/`?ref=v1` once `v1` exists.
+- Canonical branches pin `@v1`/`?ref=v1` once `v1` exists. Before v1,
+  canonical-named bootstrap branches pin the full 40-character `ci-gates` commit
+  SHA, are marked `bootstrap` in `fixtures.json`, and are promoted by reviewed
+  PR after release (ADR-0005).
 - Ephemeral branches are named `e2e/<run-id>/<fixture>`, rewrite platform pins
   to the full 40-character `ci-gates` commit SHA, and contain Conventional
   Commit messages.
@@ -134,7 +141,7 @@ The `ci-gates` self-test must assert against `fixtures.json`:
 | Layer | Current state |
 |---|---|
 | Metadata CI, lockfile, manifest, spelling, workflow lint | Implemented on `main` |
-| Canonical fixture branches | Planned; manifest entries are `planned` |
+| Canonical fixture branches | Pre-v1 bootstrap branches live for `single-image` and `app`, both pinned to `c23a0b1`; cleanup PRs #8/#9 merged; final cleaned protected-branch runs passed quality through verify (`50044164096`) and quality, secret-scan, build, scan with minimal permissions (`50044079777`); remaining fixtures planned; promoted to `active` after `v1` |
 | Negative fixtures | Planned |
 | Self-test harness in `ci-gates` | Planned |
 | Protected-tag release E2E and consumer verification | Planned |
@@ -148,3 +155,4 @@ The `ci-gates` self-test must assert against `fixtures.json`:
 - [`delivery-and-acceptance.md`](delivery-and-acceptance.md)
 - [`ci-gates` testing strategy](https://github.com/richardmoalic/ci-gates/blob/main/docs/testing.md)
 - `ci-gates` ADR-0014
+- `ci-gates` ADR-0015 (permission-profile entry workflows)

@@ -1,6 +1,6 @@
 # ADR-0002: Canonical fixtures pin `@v1`; self-test refs pin the ci-gates SHA
 
-- Status: Accepted
+- Status: Accepted (amended by ADR-0005 for pre-v1 bootstrap branches)
 - Date: 2026-12-16
 
 ## Context
@@ -20,8 +20,10 @@ Free, rulesets apply only to public repositories; without protection,
 
 - Canonical fixture branches pin the `ci-gates` baseline include to `?ref=v1`
   and reusable workflows to `@v1` once platform `v1` exists. They represent the
-  released-consumer compatibility baseline. Until then, the bootstrap metadata
-  branch pins a full `ci-gates` commit SHA and is not a canonical fixture.
+  released-consumer compatibility baseline. Amendment ADR-0005 permits
+  canonical-named fixture branches to exist before v1 as SHA-pinned bootstrap
+  fixtures; they are promoted to `@v1` after release. The bootstrap metadata
+  branch also pins a full `ci-gates` commit SHA and is not a fixture.
 - The `ci-gates` `self-test` harness creates ephemeral branches named
   `e2e/<run-id>/<fixture>`, rewrites fixture pins to the full 40-character
   `ci-gates` commit SHA being tested, and commits with Conventional Commit

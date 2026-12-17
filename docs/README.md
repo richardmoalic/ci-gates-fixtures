@@ -19,3 +19,4 @@ Platform documentation lives in
 - [Platform testing strategy](https://github.com/richardmoalic/ci-gates/blob/main/docs/testing.md)
 - [Platform security requirements](https://github.com/richardmoalic/ci-gates/blob/main/docs/security.md)
 - [`ci-gates` ADR-0014](https://github.com/richardmoalic/ci-gates/blob/main/.agent/decisions/0014-fixture-consumers-and-self-test.md)
+- [`ci-gates` ADR-0015](https://github.com/richardmoalic/ci-gates/blob/main/.agent/decisions/0015-permission-profile-entry-workflows.md)

@@ -1,6 +1,6 @@
 # ADR-0003: `fixtures.json` manifests expected jobs and negative-fixture intent
 
-- Status: Accepted
+- Status: Accepted (amended by ADR-0005 for schema version 2 and `bootstrap` status)
 - Date: 2026-12-16
 
 ## Context
@@ -16,17 +16,21 @@ and the artifacts they must produce.
 Keep a versioned `fixtures.json` at the root of `main` as the fixture manifest.
 It is not copied into fixture branches and is not read by the consumer pipeline.
 
-Schema version 1 records, for each fixture:
+Schema version 2 (amended by ADR-0005) records, for each fixture:
 
 - `id` and `branch` — the fixture name and its canonical branch.
-- `status` — `planned`, `active`, or `deferred`.
+- `status` — `planned`, `bootstrap`, `active`, or `deferred`. `bootstrap` marks
+  a pre-v1 fixture branch pinned to a full `ci-gates` SHA; `active` marks the
+  released `@v1` baseline after promotion.
 - `kind` — `positive`, `negative`, or `verification`.
 - `has_image` — whether the fixture builds a container image.
 - `expected_failure` — the expected failing pipeline job, or `null`.
 - `expected_jobs` — exact expected conclusions for the fixture's acceptance
   trigger (a protected branch or tag run) across the `ci-gates` pipeline jobs
   (`quality`, `secret-scan`, `build`, `image`, `scan`, `attest`, `verify`,
-  `publish`).
+  `publish`). All eight keys remain required; for fixtures using
+  `pipeline-noncontainer.yml`, container-only jobs absent from that entry are
+  asserted as `skipped`.
 - `expected_consumer_verify` — `success`, `failure`, or `not_run`.
 - `expected_artifacts` — artifacts the acceptance run must preserve.
 

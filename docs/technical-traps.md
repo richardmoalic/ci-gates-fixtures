@@ -150,6 +150,49 @@ ruleset to work around a trap.
   regenerate each `mise.lock`, and let self-test verify the branch under the
   current platform commit.
 
+## 17. Fixture ruleset watches the metadata `quality` check
+
+- **Symptom:** a fixture PR shows `ci / quality / quality` passing, but the
+  branch ruleset still blocks merge because required `quality` is missing.
+- **Cause:** `main` metadata CI reports a check named `quality`, while a
+  consumer workflow named `ci` reports `ci / quality / quality`. The fixture
+  ruleset must require the consumer check context.
+- **Fix:** keep `quality` required on `main` and require
+  `ci / quality / quality` on `fixture-branches-ruleset`. Do not add a fake
+  metadata check to fixture branches to satisfy the wrong context.
+
+## 18. Non-container callers fail at startup on container permissions
+
+- **Symptom:** a fixture with only `actions: read`, `contents: read`, and
+  `security-events: write` fails with `startup_failure` before any job starts.
+- **Cause:** GitHub validates every nested reusable-workflow job permission
+  against the caller job at startup, even for jobs guarded by `if:`. The
+  container entry and its scan stage request `packages` and `id-token` scopes.
+- **Fix:** non-container fixtures call `pipeline-noncontainer.yml` and
+  `scan-noncontainer.yml` (platform ADR-0015). Never grant unused registry or
+  OIDC scopes to make startup validation pass.
+
+## 19. Syft source scans reject leading-dot exclusion patterns
+
+- **Symptom:** `app` reaches `scan`, then fails with `syft failed to generate
+  SPDX and CycloneDX SBOMs`; the container scan path passes.
+- **Cause:** Syft 1.57 requires exclusion patterns to start with `./`, `*/`, or
+  `**/`; `.git/**` and `.ci-gates/**` are rejected before SBOM generation.
+- **Fix:** pin a `ci-gates` commit with `**/.git/**` and `**/.ci-gates/**`
+  exclusions (platform trap #37). Do not remove exclusions, which would leak
+  `.git` or the staged platform checkout into SBOMs.
+
+## 20. Bootstrap scaffolding left on a fixture branch
+
+- **Symptom:** a fixture branch carries `fixtures.json`, `_typos.toml`, or
+  metadata-only `lint:*`/`fixtures:check` tasks that belong on `main`.
+- **Cause:** temporary scaffolding was copied into the bootstrap branch to get
+  an early PR through branch rulesets.
+- **Fix:** after bootstrap validation, remove the scaffolding in a reviewed PR
+  and keep only the consumer root (`ci.yml`, `mise.toml`, `mise.lock`,
+  `bin/mise`, source, and optional image/VEX files). Keep the manifest and
+  metadata linting on `main`.
+
 ## Related documents
 
 - [`architecture.md`](architecture.md)
