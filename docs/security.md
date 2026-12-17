@@ -25,7 +25,7 @@ lint, or write-once tag rules.
 | Asset | Threat (STRIDE) | Control |
 |---|---|---|
 | `main` branch and manifest | Tampering / deletion | Active `main-ruleset`: no force push, no deletion, signed commits, PR + `quality`, no bypass |
-| Fixture and E2E refs | Tampering / spoofing | Active wildcard rulesets: fixture branches require PR/signed/`quality`; `e2e/*` blocks force push; `*-e2e-*` tags block deletion/update |
+| Fixture and E2E refs | Tampering / spoofing | Active wildcard rulesets: fixture branches require PR/signed/`ci / quality / quality`; `e2e/*` blocks force push; `*-e2e-*` tags block deletion/update |
 | Platform baseline and tooling | Tampering | Pinned `git::` include, committed `bin/mise`, four-platform `mise.lock`, no hardcoded tools |
 | Fixture workflow definitions | Tampering | SHA-pinned actions, digest-pinned images, platform `pin-lint` |
 | Self-test dispatch credential | Elevation / disclosure | Repository-scoped credential with minimum scopes; fork PRs skip remote dispatch |
@@ -41,9 +41,16 @@ lint, or write-once tag rules.
 - The metadata job grants only `contents: read`.
 - `actions/checkout` uses `persist-credentials: false`.
 - Jobs set `timeout-minutes`; PR concurrency cancels superseded runs.
-- Non-container fixtures do not grant `packages: write` or `id-token: write`.
-- Container fixtures grant only the permissions required by the platform
-  contract for their release path.
+- Non-container fixtures call `pipeline-noncontainer.yml` and grant only
+  `actions: read`, `contents: read`, and `security-events: write`; they never
+  grant `packages` or `id-token` permissions.
+- Container fixtures call `pipeline.yml` and grant only the permissions required
+  by the platform contract for their release path (`packages: write` and
+  `id-token: write` in the caller job).
+- GitHub validates reusable-workflow permissions against the caller job at
+  startup, even for skipped jobs. Do not add container stages to the
+  non-container entry path or grant unused write scopes to satisfy startup
+  validation (platform ADR-0015).
 
 ### 3.2 Repository protection
 
@@ -64,21 +71,26 @@ Active wildcard rulesets cover fixture refs, all with zero bypass actors:
 - `fixture-branches-ruleset` (`29696605`) protects `app`, `single-image`,
   `positive-vex`, and `negative-*` branches with deletion and force-push blocks,
   required signed commits, required pull requests restricted to `squash` and
-  `rebase`, and strict required `quality`.
+  `rebase`, and strict required consumer check `ci / quality / quality`. The
+  metadata `main` ruleset separately requires `quality`.
 - `e2e-branches-ruleset` (`29696604`) protects `e2e/*` and nested
   `e2e/<run-id>/<fixture>` branches with a non-fast-forward block. Ephemeral
   branches intentionally allow deletion so the harness can clean up after a run.
 - `e2e-tags-ruleset` (`29696603`) protects `*-e2e-*` tags with deletion and
   non-fast-forward blocks so run tags stay write-once.
 
-A missing or inactive ruleset would cause `attest`, `verify`, and `publish` to
-skip, so the harness must still fail if the target ref is not protected.
+For container fixtures, a missing or inactive ruleset would cause `attest`,
+`verify`, and `publish` to skip, so the harness must still fail if the target ref
+is not protected. Non-container fixtures do not have those stages, but still
+require protection so PR rules and signed commits are enforced.
 
 ### 3.3 Immutable inputs and tooling
 
 - Reusable workflows and actions are pinned: full commit SHAs for third-party
-  actions, protected `@v1` for canonical fixture platform calls, and full
-  `ci-gates` commit SHAs on ephemeral E2E branches.
+  actions, protected `@v1` for released canonical fixture platform calls, full
+  `ci-gates` commit SHAs on pre-v1 bootstrap branches, and full `ci-gates`
+  commit SHAs on ephemeral E2E branches. Non-container bootstrap fixtures pin
+  `pipeline-noncontainer.yml`; container fixtures pin `pipeline.yml`.
 - `mise.toml` includes the `ci-gates` baseline through a pinned `git::` ref.
 - Every branch commits the same `bin/mise` wrapper; tool installation comes from
   the baseline plus lockfile, never from `curl | sh` or `wget | sh`.
@@ -161,4 +173,4 @@ reviewed.
 - [`testing.md`](testing.md)
 - [`technical-traps.md`](technical-traps.md)
 - [`ci-gates` security requirements](https://github.com/richardmoalic/ci-gates/blob/main/docs/security.md)
-- `ci-gates` ADR-0006, ADR-0007, ADR-0014
+- `ci-gates` ADR-0006, ADR-0007, ADR-0014, ADR-0015

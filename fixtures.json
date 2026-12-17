@@ -1,10 +1,10 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "fixtures": [
     {
       "id": "app",
       "branch": "app",
-      "status": "planned",
+      "status": "bootstrap",
       "kind": "positive",
       "has_image": false,
       "expected_failure": null,
@@ -24,7 +24,7 @@
     {
       "id": "single-image",
       "branch": "single-image",
-      "status": "planned",
+      "status": "bootstrap",
       "kind": "positive",
       "has_image": true,
       "expected_failure": null,

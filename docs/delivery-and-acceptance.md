@@ -10,7 +10,7 @@ live in [`.agent/decisions/`](../.agent/decisions/README.md).
 |---|---|---|---|
 | M0 — Metadata & Tooling Bootstrap | Repository foundation | ADRs, README, AGENTS, PRD, `fixtures.json`, pinned `bin/mise`, baseline include, four-platform `mise.lock`, metadata CI | Metadata PR merged; local and CI validation pass. |
 | M1 — Repository Protection | Refs and trust boundary | Default-branch ruleset; wildcard rulesets for canonical branches, `e2e/*`, and E2E tags; credential scope | `main` blocks deletion, force push, and unsigned/unchecked merges; fixture refs are protected before E2E. |
-| M2 — Canonical Fixture Branches | Fixture consumers | `app`, `single-image`, `positive-vex`, and all `negative-*` branches, each a complete consumer root | Branch matrix matches `fixtures.json`; canonical branches pin `@v1`/`?ref=v1` once platform `v1` exists. |
+| M2 — Canonical Fixture Branches | Fixture consumers | `app`, `single-image`, `positive-vex`, and all `negative-*` branches, each a complete consumer root | Branch matrix matches `fixtures.json`; pre-v1 bootstrap branches pin full SHA, canonical branches pin `@v1`/`?ref=v1` once platform `v1` exists (ADR-0005). |
 | M3 — Self-Test Integration | Harness in `ci-gates` | Fixture dispatch, ephemeral SHA-pinned branches, unique protected tags, exact per-job/artifact assertions | `ci-gates` PR and release-candidate self-test runs exercise fixtures and fail on assertion drift. |
 | M4 — Live E2E Validation | Release path | Full `single-image` protected-tag flow, positive/negative consumer verification, PR-range fixture flow, portability matrix | Digest promotion and independent verification succeed repeatedly; negative checks fail for the intended reasons. |
 
@@ -19,12 +19,12 @@ live in [`.agent/decisions/`](../.agent/decisions/README.md).
 | Area | Status | Notes |
 |---|---|---|
 | `main` metadata: README, AGENTS, PRD, docs, ADRs | Done | Merged in #1 and #2 plus project docs follow-up |
-| `fixtures.json` manifest (10 fixtures) | Done for planned entries | All entries currently `planned` |
+| `fixtures.json` manifest (10 fixtures) | Done for schema v2 | `app` and `single-image` are `bootstrap`; remaining entries are `planned` |
 | Pinned `bin/mise`, baseline include, `mise.lock` | Done | 21 tools, 84 platform entries; metadata pins `ci-gates` SHA while no `v1` tag exists |
 | Metadata CI (`quality`) | Done | Lock check, manifest check, spell check, actionlint |
 | `main` default-branch ruleset | Done | Deletion/non-fast-forward blocked, signed commits, strict `quality`, PR rule, no bypass |
 | Wildcard fixture/tag rulesets | Done | Active rulesets for fixture branches (`29696605`), `e2e/*` (`29696604`), and `*-e2e-*` tags (`29696603`); no bypass actors |
-| Canonical fixture branches | Planned | Wait for platform `v1` per ADR-0002; `fixtures.json` entries are `planned` |
+| Canonical fixture branches | In progress | Pre-v1 SHA-pinned bootstrap branches live for `single-image` and `app`, pinned to `c23a0b1`; cleanup PRs #8/#9 merged; final cleaned protected-branch runs passed quality through verify (`50044164096`) and quality, secret-scan, build, scan with minimal permissions (`50044079777`); remaining fixtures planned; promote to `@v1` after platform `v1` |
 | `ci-gates` `self-test` harness | Planned | External platform work |
 | Live protected-tag E2E and consumer verification | Planned | Blocked by fixture branches and rulesets |
 | `linux-x64` / `linux-arm64` execution matrix | Planned | Lockfile covers both architectures |
@@ -39,13 +39,16 @@ live in [`.agent/decisions/`](../.agent/decisions/README.md).
 - [x] Metadata validation checks manifest schema, lockfile sync, spelling, and
       workflows.
 - [ ] Canonical fixture branches exist for the v1 fixture set and match
-      `fixtures.json`.
+      `fixtures.json` (bootstrap `single-image` and `app` created pre-v1; full set
+      and `@v1` promotion pending).
 - [x] Wildcard rulesets protect canonical branches, `e2e/*`, and E2E tag
       patterns.
 - [ ] `ci-gates` self-test dispatches fixtures, creates unique protected E2E
       tags, and asserts exact per-job conclusions and artifacts.
 - [ ] `single-image` completes build → image → scan → attest → verify → publish
-      → independent consumer verification.
+      → independent consumer verification. Protected-branch build-through-verify
+      passed at bootstrap; protected-tag publish and independent verification
+      remain pending.
 - [ ] Every negative fixture fails in the intended gate after upstream jobs pass.
 - [ ] A PR-triggered fixture run exercises `BASE_SHA..HEAD_SHA` scanning and
       commit validation.
@@ -57,7 +60,7 @@ live in [`.agent/decisions/`](../.agent/decisions/README.md).
 
 | Scenario | Fixture | Trigger | Expected Outcome |
 |---|---|---|---|
-| Non-container app | `app` | Protected branch / PR | Pipeline passes; image, attest, verify, publish skip cleanly |
+| Non-container app | `app` | Protected branch / PR | `pipeline-noncontainer.yml` passes quality, secret-scan, build, scan; image, attest, verify, publish are absent/skipped; caller grants only actions/contents/security-events |
 | Full single image | `single-image` | Protected tag `<fixture>-e2e-<run-id>` | Build, image, SBOM/scan, attest, verify, publish digest, independent verify succeed |
 | Positive VEX | `positive-vex` | Protected tag or branch | Valid `not_affected` statement suppresses the known finding and is summarized |
 | Missing required task | `negative-contract` | Branch dispatch | `quality` fails in `contract-check` with explicit task name; later jobs skip |
@@ -96,3 +99,4 @@ Before declaring fixture support ready for `ci-gates` v1 validation:
 - [`security.md`](security.md)
 - [`technical-traps.md`](technical-traps.md)
 - `ci-gates` ADR-0014
+- `ci-gates` ADR-0015 (permission-profile entry workflows)

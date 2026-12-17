@@ -10,7 +10,8 @@ protected-ref paths as real consumers.
 - `main` — repository metadata only: README, AGENTS, ADRs, `fixtures.json`, and
   tooling configuration. It is not a runnable consumer.
 - `app`, `single-image`, `positive-vex`, `negative-*` — long-lived canonical
-  fixture branches. They pin `ci-gates@v1` once the platform `v1` release exists.
+  fixture branches. Before `v1` they may exist as SHA-pinned bootstrap branches;
+  after the `v1` release they pin `ci-gates@v1`/`?ref=v1` (ADR-0005).
 - `e2e/<run-id>/<fixture>` — ephemeral SHA-pinned branches created by the
   `ci-gates` `self-test` harness for unmerged platform commits.
 - `<fixture>-e2e-<run-id>` — unique protected E2E tags; write-once and never
@@ -24,7 +25,7 @@ tooling decisions.
 
 | Fixture | Kind | Proves |
 |---|---|---|
-| `app` | positive | Non-container build/test pass; image, attest, verify, and publish skip cleanly. |
+| `app` | positive | Non-container `pipeline-noncontainer.yml` passes quality, secret-scan, build, and scan with minimal permissions; image, attest, verify, and publish are absent/skip cleanly. |
 | `single-image` | positive | Full build → image → scan → attest → verify → publish → independent verification path. |
 | `positive-vex` | positive | A valid OpenVEX `not_affected` statement suppresses a known fixed finding. |
 | `negative-contract` | negative | Missing `ci:test` fails `quality` in `contract-check` with an explicit message. |
@@ -60,8 +61,10 @@ Start with the [documentation index](docs/README.md):
 ```
 
 `mise.toml` includes the `ci-gates` baseline manifest at a pinned `git::` ref.
-The metadata branch pins a full commit SHA while no `v1` tag exists; canonical
-fixture branches will pin `?ref=v1` after release.
+The metadata branch and pre-v1 bootstrap fixture branches pin a full commit SHA
+while no `v1` tag exists; canonical fixture branches will pin `?ref=v1` after
+release. Non-container fixtures call `pipeline-noncontainer.yml`; container
+fixtures call `pipeline.yml`.
 
 ## Repository protection
 

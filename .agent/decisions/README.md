@@ -16,6 +16,7 @@ decision: `NNNN-kebab-title.md`.
 | ADR | Title | Status |
 |---|---|---|
 | [0001](0001-fixture-repository-layout.md) | One consumer root per branch in a dedicated fixtures repository | Accepted |
-| [0002](0002-canonical-and-ephemeral-refs.md) | Canonical fixtures pin `@v1`; self-test refs pin the ci-gates SHA | Accepted |
-| [0003](0003-fixture-manifest-and-assertions.md) | `fixtures.json` manifests expected jobs and negative-fixture intent | Accepted |
+| [0002](0002-canonical-and-ephemeral-refs.md) | Canonical fixtures pin `@v1`; self-test refs pin the ci-gates SHA | Accepted; amended by 0005 |
+| [0003](0003-fixture-manifest-and-assertions.md) | `fixtures.json` manifests expected jobs and negative-fixture intent | Accepted; amended by 0005 |
 | [0004](0004-consumer-tooling-baseline.md) | Fixture branches consume the ci-gates baseline with a pinned wrapper and lockfile | Accepted |
+| [0005](0005-pre-v1-bootstrap-fixture-branches.md) | Pre-v1 SHA-pinned bootstrap fixture branches | Accepted |

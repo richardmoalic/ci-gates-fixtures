@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Draft for review |
-| Version | 1.0 |
+| Version | 1.1 |
 | Date | 2026-12-16 |
 | Target | `ci-gates-fixtures` v1 |
 | How & Why (decisions) | [`.agent/decisions/`](../.agent/decisions/) · [`ci-gates` ADR-0014](https://github.com/richardmoalic/ci-gates/blob/main/.agent/decisions/0014-fixture-consumers-and-self-test.md) |
@@ -44,7 +44,7 @@ decisions for layout, refs, the fixture manifest, and tooling live in the
 | G1 | Authentic consumer shape | Every fixture branch is a complete root matching the public onboarding contract. |
 | G2 | Live E2E on candidate commits | Self-test can exercise unmerged `ci-gates` commits through SHA-pinned ephemeral refs. |
 | G3 | Precise negative-gate proof | Negative fixtures prove the intended gate fails after upstream stages pass. |
-| G4 | Released-baseline compatibility | Canonical fixture branches validate the protected `@v1` baseline once released. |
+| G4 | Released-baseline compatibility | Canonical fixture branches validate the protected `@v1` baseline once released; SHA-pinned bootstrap fixture branches enable pre-v1 validation. |
 | G5 | Reproducible tooling | Fixtures include the pinned baseline manifest, wrapper, and per-branch lockfile. |
 | G6 | Independent verification coverage | Positive and negative fixtures exercise `consumer-verify.yml` against live releases. |
 | G7 | Protected-ref fidelity | Wildcard rulesets cover canonical, ephemeral, and tag refs so signing and promotion run as in production. |
@@ -60,6 +60,7 @@ decisions for layout, refs, the fixture manifest, and tooling live in the
 | Canonical and ephemeral refs outside active protection coverage | 0 |
 | Fixture branches missing required consumer files (`ci.yml`, `mise.toml`, `mise.lock`, `bin/mise`) | 0 |
 | Fixtures using floating platform refs or hardcoded platform tool versions | 0 |
+| Fixtures requesting platform write scopes their topology does not use | 0 |
 
 ## 3. Functional Requirements
 
@@ -77,7 +78,8 @@ Priority: **M** = Must (v1) · **S** = Should (v1.x) · **C** = Could (future).
   contract is not extended with a `consumer_path` input for fixtures.
 - **FL-5 (M).** A committed `fixtures.json` manifest is the source of truth for
   fixture IDs, branches, kind, status, expected jobs, verification outcome, and
-  artifacts.
+  artifacts. Schema version 2 distinguishes `planned`, `bootstrap`, `active`,
+  and `deferred` fixtures.
 - **FL-6 (M).** The manifest schema is validated in `main` CI, including unique
   IDs/branches and exact expected pipeline job keys.
 - **FL-7 (S).** Fixture metadata and branch conventions are documented in one
@@ -85,8 +87,10 @@ Priority: **M** = Must (v1) · **S** = Should (v1.x) · **C** = Could (future).
 
 ### 3.2 Fixture Coverage
 
-- **FC-1 (M).** `app`: non-container build/test pass; image, attest, verify,
-  and publish skip cleanly.
+- **FC-1 (M).** `app`: `pipeline-noncontainer.yml` passes quality,
+  secret-scan, build, and scan with only `actions: read`, `contents: read`, and
+  `security-events: write`; image, attest, verify, and publish are
+  absent/skipped, and no `packages` or `id-token` permission is requested.
 - **FC-2 (M).** `single-image`: build, image push, dual SBOM, scan, attest,
   in-run verify, digest promotion, and independent consumer verification succeed.
 - **FC-3 (M).** `positive-vex`: a valid OpenVEX `not_affected` statement
@@ -113,7 +117,9 @@ Priority: **M** = Must (v1) · **S** = Should (v1.x) · **C** = Could (future).
 ### 3.3 Refs, Tags & Protection
 
 - **RP-1 (M).** Canonical fixture branches pin the `ci-gates` baseline include
-  and reusable workflows to `@v1`/`?ref=v1` once platform `v1` exists.
+  and reusable workflows to `@v1`/`?ref=v1` once platform `v1` exists. Before
+  v1, canonical-named bootstrap fixture branches pin the same full 40-character
+  `ci-gates` commit SHA (ADR-0005).
 - **RP-2 (M).** Ephemeral self-test branches use `e2e/<run-id>/<fixture>` and
   pin the full 40-character `ci-gates` commit SHA under test.
 - **RP-3 (M).** Ephemeral branches use Conventional Commit messages so platform
@@ -125,8 +131,10 @@ Priority: **M** = Must (v1) · **S** = Should (v1.x) · **C** = Could (future).
   true without per-run admin mutations.
 - **RP-6 (M).** The `ci-gates` self-test uses a narrowly scoped credential for
   fixture dispatch only; fork PRs skip remote fixture dispatch.
-- **RP-7 (M).** Canonical fixture branches do not exist as mutable stand-ins for
-  a missing platform release; bootstrap metadata may pin a full commit SHA.
+- **RP-7 (M).** Before platform `v1`, canonical-named fixture branches may exist
+  only as SHA-pinned bootstrap fixtures per ADR-0005. They are not the released
+  compatibility baseline and must be promoted to `@v1`/`?ref=v1` by reviewed PR
+  after release; bootstrap pins must not linger as active fixtures.
 
 ### 3.4 Execution & Assertions
 
@@ -196,6 +204,8 @@ Priority: **M** = Must (v1) · **S** = Should (v1.x) · **C** = Could (future).
       pushes, requiring signed commits, `quality`, and pull requests.
 - [ ] Canonical fixture branches exist for the v1 fixture set and match
       `fixtures.json`.
+- [x] Pre-v1 bootstrap fixture branches can exist under canonical names with
+      full-SHA platform pins and `bootstrap` manifest status (ADR-0005).
 - [x] Wildcard rulesets protect canonical branches, `e2e/*`, and E2E tag patterns.
 - [ ] The `ci-gates` self-test dispatches canonical and SHA-pinned ephemeral
       fixtures, pushes unique protected E2E tags, and asserts exact jobs and
@@ -218,5 +228,6 @@ Priority: **M** = Must (v1) · **S** = Should (v1.x) · **C** = Could (future).
 - [`.agent/decisions/`](../.agent/decisions/README.md) — local ADRs
 - [`fixtures.json`](../fixtures.json) — machine-readable fixture manifest
 - [`ci-gates` ADR-0014](https://github.com/richardmoalic/ci-gates/blob/main/.agent/decisions/0014-fixture-consumers-and-self-test.md) — fixture and self-test architecture
+- [`ci-gates` ADR-0015](https://github.com/richardmoalic/ci-gates/blob/main/.agent/decisions/0015-permission-profile-entry-workflows.md) — permission-profile entry workflows
 - [`ci-gates` testing strategy](https://github.com/richardmoalic/ci-gates/blob/main/docs/testing.md) — fixture matrix and execution rules
 - [`ci-gates` onboarding contract](https://github.com/richardmoalic/ci-gates/blob/main/docs/onboarding.md) — consumer contract
