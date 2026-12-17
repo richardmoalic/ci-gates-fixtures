@@ -20,6 +20,7 @@ jobs:
     uses: richardmoalic/ci-gates/.github/workflows/pipeline.yml@bb3bdef4ba96c8da9f72c3ea0baa3f86a5ff5db8
     with:
       image_name: ci-gates-fixtures/negative-consumer-verify
+      vex_max_age_days: 3650
   verify:
     needs: ci
     if: ${{ needs.ci.outputs.published == 'true' }}
