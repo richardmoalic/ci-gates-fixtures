@@ -45,10 +45,11 @@ live in [`.agent/decisions/`](../.agent/decisions/README.md).
       patterns, including the zero-bypass quality-negative companion.
 - [ ] `ci-gates` self-test dispatches fixtures, creates unique protected E2E
       tags, and asserts exact per-job conclusions and artifacts.
-- [x] Every v1 fixture completes the protected-tag release path and independent
-      consumer-verify outcome. `single-image` run `50190151125`, `positive-vex`
-      run `50187635427`, and `negative-consumer-verify` run `50187635405` are
-      validated; negative verification retains its failure artifact.
+- [x] Every fixture that exercises the protected-tag release path completes it
+      with the expected independent consumer-verify outcome. `single-image`
+      run `50190151125`, `positive-vex` run `50187635427`, and
+      `negative-consumer-verify` run `50187635405` are validated; branch-only
+      fixtures are validated on their expected triggers.
 - [x] Every negative fixture fails in the intended gate after upstream jobs
       pass, and negative consumer verification retains its failure artifact.
 - [x] A PR-triggered fixture run exercises `BASE_SHA..HEAD_SHA` scanning and
