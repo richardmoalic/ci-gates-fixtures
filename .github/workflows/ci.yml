@@ -17,7 +17,7 @@ jobs:
       id-token: write
       packages: write
       security-events: write
-    uses: richardmoalic/ci-gates/.github/workflows/pipeline.yml@bb3bdef4ba96c8da9f72c3ea0baa3f86a5ff5db8
+    uses: richardmoalic/ci-gates/.github/workflows/pipeline.yml@01abab37609d4263ccfd7278e4619d88f4bb7d78
     with:
       image_name: ci-gates-fixtures/single-image
   verify:
@@ -26,7 +26,7 @@ jobs:
     permissions:
       contents: read
       packages: read
-    uses: richardmoalic/ci-gates/.github/workflows/consumer-verify.yml@bb3bdef4ba96c8da9f72c3ea0baa3f86a5ff5db8
+    uses: richardmoalic/ci-gates/.github/workflows/consumer-verify.yml@01abab37609d4263ccfd7278e4619d88f4bb7d78
     with:
       image_ref: ${{ needs.ci.outputs.image_ref }}
       image_digest: ${{ needs.ci.outputs.published_digest }}
