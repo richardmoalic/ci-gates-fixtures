@@ -17,7 +17,7 @@ jobs:
       id-token: write
       packages: write
       security-events: write
-    uses: richardmoalic/ci-gates/.github/workflows/pipeline.yml@bb3bdef4ba96c8da9f72c3ea0baa3f86a5ff5db8
+    uses: richardmoalic/ci-gates/.github/workflows/pipeline.yml@5fb296e798d29c77ce8331f5a339267810ff83f2
     with:
       image_name: ci-gates-fixtures/positive-vex
       vex_max_age_days: 3650
