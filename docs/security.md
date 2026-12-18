@@ -128,7 +128,7 @@ require protection so PR rules and signed commits are enforced.
 - Container fixtures use the repository owner's GHCR namespace only; arbitrary
   registries are out of scope.
 
-### 3.6 Self-test credential scope
+### 3.6 Self-test credential scope and rotation
 
 The `ci-gates` `self-test` harness uses a narrowly scoped GitHub App
 installation token or equivalent fine-grained credential limited to
@@ -144,6 +144,15 @@ installation token or equivalent fine-grained credential limited to
 GitHub also requires metadata read for fine-grained credentials. The credential
 must not be available to fork PRs and must not grant ruleset or repository
 administration privileges. Protection changes stay manual and reviewed.
+
+**90-day lifetime policy:** `CI_GATES_FIXTURES_TOKEN` must expire no later than
+90 days after issue and is rotated at least every 90 days. Rotate immediately
+if exposure is suspected, the repository scope changes, or the token owner or
+identity changes. To rotate, create the replacement with the same exact scopes
+and a lifetime of at most 90 days, update the `ci-gates` repository secret
+`CI_GATES_FIXTURES_TOKEN`, verify a live self-test run succeeds, then revoke
+the old token. Never commit, log, or paste the token; store it only as a GitHub
+Actions secret.
 
 ### 3.7 Gate integrity and assertion integrity
 

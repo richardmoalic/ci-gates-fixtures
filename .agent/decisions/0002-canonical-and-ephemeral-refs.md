@@ -64,3 +64,9 @@ run observation) and `workflows: write` (push ephemeral commits that rewrite
 `.github/workflows/ci.yml`) in addition to `contents: write` and
 `pull_requests: write`, plus metadata read. The credential remains scoped to
 `ci-gates-fixtures` with no ruleset or repository-administration permission.
+
+`CI_GATES_FIXTURES_TOKEN` also has a maximum 90-day lifetime and is rotated at
+least every 90 days, and immediately on suspected exposure or scope/ownership
+change. Rotation creates a replacement with the same least-privilege scopes,
+updates the `ci-gates` repository secret, verifies a live self-test run, and
+then revokes the old token. The token is never committed, logged, or pasted.
