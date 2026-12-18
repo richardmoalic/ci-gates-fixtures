@@ -1,6 +1,6 @@
-# Consumer root for the ci-gates negative-pin fixture branch (bootstrap phase).
+# Consumer root for the ci-gates negative-pin fixture branch (v1 baseline).
 include = [
-  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=bb3bdef4ba96c8da9f72c3ea0baa3f86a5ff5db8",
+  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=v1",
 ]
 
 [settings]
