@@ -223,8 +223,11 @@ The `ci-gates` self-test credential is scoped to this repository only:
 `contents: write` and `pull_requests: write` to create ephemeral branches and
 PR-triggered checks, `actions: write` to dispatch fixtures and observe runs,
 and `workflows: write` to push branch commits that modify
-`.github/workflows/ci.yml`, plus metadata read. Fork PRs to `ci-gates` skip
-remote fixture dispatch and remain gated by platform self-CI.
+`.github/workflows/ci.yml`, plus metadata read. The credential has a maximum
+90-day lifetime and is rotated at least every 90 days, and immediately on
+suspected exposure or scope/ownership change; see `docs/security.md` for the
+rotation procedure. Fork PRs to `ci-gates` skip remote fixture dispatch and
+remain gated by platform self-CI.
 
 ## 6. Tooling and metadata CI
 
