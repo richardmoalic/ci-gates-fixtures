@@ -1,6 +1,6 @@
 # Consumer root for the ci-gates single-image fixture branch (v1 baseline).
 include = [
-  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=v1",
+  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=d7a6d6b34acd234caee2c7fad2dee241951820f3",
 ]
 
 [settings]
