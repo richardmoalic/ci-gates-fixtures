@@ -71,15 +71,15 @@ Branch types:
 Before platform `v1`, fixture branches may exist under their final canonical
 names as SHA-pinned bootstrap fixtures (ADR-0005). They pin the baseline
 include and reusable workflows to a full 40-character `ci-gates` commit SHA,
-are protected by the existing fixture-branch ruleset, and are marked
+are protected by the fixture-branch rulesets (ADR-0006), and are marked
 `bootstrap` in `fixtures.json`. They are not the released compatibility
 baseline. After `v1`, promotion pull requests update them to `@v1`/`?ref=v1`,
 regenerate `mise.lock`, run the full pipeline, and mark them `active`.
 
-The bootstrap metadata branch also pins the current `ci-gates` commit SHA
-(`c23a0b115f1f9169cf5171ec216be03e08eeda07`) so its metadata CI is reproducible
-today. The two bootstrap fixture branches pin the same commit: `app` calls
-`pipeline-noncontainer.yml`, while `single-image` calls `pipeline.yml`.
+The bootstrap metadata branch and all ten canonical bootstrap fixture branches
+currently pin platform commit `bb3bdef4ba96c8da9f72c3ea0baa3f86a5ff5db8`:
+`app` calls `pipeline-noncontainer.yml`, while container fixtures call
+`pipeline.yml` and optionally `consumer-verify.yml`.
 
 ## 3. Execution flow
 
@@ -181,15 +181,23 @@ The active `main-ruleset` (`29690451`) protects the default branch with:
 `CodeQL` is not required on this repository because no CodeQL workflow exists
 here.
 
-Three active wildcard rulesets cover fixture refs with no bypass actors:
+Four active wildcard rulesets cover fixture refs with no bypass actors:
 
 - `fixture-branches-ruleset` (`29696605`, branches) covers `app`,
-  `single-image`, `positive-vex`, and `negative-*`. It blocks deletion and
-  non-fast-forward pushes, requires signed commits, requires a pull request with
-  only `squash` and `rebase` merge methods, and requires the strict consumer
-  check context `ci / quality / quality` before merge. The metadata `main`
-  ruleset separately requires `quality`; the fixture ruleset must not use that
-  metadata context.
+  `single-image`, `positive-vex`, `negative-secret`, `negative-cve`,
+  `negative-vex`, and `negative-consumer-verify` (the `negative-*` include
+  pattern minus three exclusions). It blocks deletion and non-fast-forward
+  pushes, requires signed commits, requires a pull request with only `squash`
+  and `rebase` merge methods, and requires the strict consumer check context
+  `ci / quality / quality` before merge. The metadata `main` ruleset separately
+  requires `quality`; the fixture ruleset must not use that metadata context.
+- `quality-negative-fixture-branches-ruleset` (`29859092`, branches) covers
+  `negative-contract`, `negative-pin`, and `negative-lock`. It blocks deletion
+  and non-fast-forward pushes, requires signed commits, and requires a pull
+  request with only `squash` and `rebase` merge methods. It intentionally omits
+  the passing required status check so the quality-negative fixtures can be
+  created, bootstrapped, and promoted while the gate itself still fails as
+  asserted (ADR-0006).
 - `e2e-branches-ruleset` (`29696604`, branches) covers `e2e/*` and nested
   `e2e/<run-id>/<fixture>` refs. It blocks non-fast-forward pushes; deletion
   stays allowed so the self-test can clean up ephemeral branches. It does not
@@ -199,8 +207,11 @@ Three active wildcard rulesets cover fixture refs with no bypass actors:
   and non-fast-forward updates so E2E release tags stay write-once.
 
 `gh ruleset check` was used to confirm that `app`, `single-image`,
-`negative-consumer-verify`, and `e2e/20261216-abc/single-image` resolve to the
-expected active rules.
+`positive-vex`, `negative-secret`, `negative-cve`, `negative-vex`, and
+`negative-consumer-verify` resolve to `fixture-branches-ruleset`; that
+`negative-contract`, `negative-pin`, and `negative-lock` resolve to the
+quality-negative companion ruleset; and that `e2e/20261216-abc/single-image`
+resolves to the expected ephemeral ruleset.
 
 The `ci-gates` self-test credential is scoped to this repository only:
 `contents: write` and `pull_requests: write` to create ephemeral branches and
@@ -249,11 +260,11 @@ a run pass.
 | Pinned `bin/mise`, baseline include, four-platform `mise.lock` | Implemented |
 | Metadata CI (`quality`) | Implemented and passing |
 | Default-branch ruleset on `main` | Implemented |
-| Canonical fixture branches | Bootstrap branches live for `single-image` and `app`; cleanup PRs #8/#9 merged; final cleaned protected-branch runs `50044164096` (quality through verify) and `50044079777` (quality, secret-scan, build, scan) passed with minimal permissions; remaining fixtures planned |
-| Wildcard rulesets for fixture branches, `e2e/*`, and E2E tags | Implemented; fixture branches require `ci / quality / quality` |
+| Canonical fixture branches | All ten canonical branches are live as pre-v1 SHA-pinned bootstrap roots at `bb3bdef4`; `app`, `single-image`, and the eight new fixtures were validated live; promote to `@v1`/`?ref=v1` after platform `v1` |
+| Wildcard rulesets for fixture branches, `e2e/*`, and E2E tags | Implemented; `fixture-branches-ruleset` (`29696605`) requires `ci / quality / quality`; `quality-negative-fixture-branches-ruleset` (`29859092`) keeps integrity rules and omits the passing check; `e2e/*` and tag rulesets active |
 | `ci-gates` `self-test` harness integration | Planned in `ci-gates` |
-| Live `single-image` protected-tag E2E | Planned; protected-branch build-through-verify passed |
-| Negative fixtures and independent verification failures | Planned |
+| Live protected-tag E2E | Validated on `positive-vex` (full pipeline including publish; `50187635427`) and `negative-consumer-verify` (pipeline passes, independent verify fails; `50187635405`); `single-image` independent-verification success remains pending |
+| Negative fixtures and independent verification failures | Branch runs validate the intended gates and artifacts; `negative-consumer-verify` retains `consumer-verify-results` |
 | `multi-image` fixture | Deferred until platform artifact isolation lands |
 
 ## Related ADRs
@@ -263,5 +274,6 @@ a run pass.
 - Local ADR-0003: `fixtures.json` manifests expected jobs and negative-fixture intent
 - Local ADR-0004: fixture branches consume the ci-gates baseline with a pinned wrapper and lockfile
 - Local ADR-0005: pre-v1 SHA-pinned bootstrap fixture branches
+- Local ADR-0006: quality-negative fixture branch protection
 - `ci-gates` ADR-0014: fixture consumer repositories and self-test harness
 - `ci-gates` ADR-0015: permission-profile entry workflows for reusable calls

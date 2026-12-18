@@ -19,14 +19,14 @@ live in [`.agent/decisions/`](../.agent/decisions/README.md).
 | Area | Status | Notes |
 |---|---|---|
 | `main` metadata: README, AGENTS, PRD, docs, ADRs | Done | Merged in #1 and #2 plus project docs follow-up |
-| `fixtures.json` manifest (10 fixtures) | Done for schema v2 | `app` and `single-image` are `bootstrap`; remaining entries are `planned` |
-| Pinned `bin/mise`, baseline include, `mise.lock` | Done | 21 tools, 84 platform entries; metadata pins `ci-gates` SHA while no `v1` tag exists |
+| `fixtures.json` manifest (10 fixtures) | Done for schema v2 | All ten fixtures are `bootstrap`; branches exist and match the manifest |
+| Pinned `bin/mise`, baseline include, `mise.lock` | Done | 21 tools, 84 platform entries; `main` and all canonical bootstrap branches pin `ci-gates` `bb3bdef4` while no `v1` tag exists |
 | Metadata CI (`quality`) | Done | Lock check, manifest check, spell check, actionlint |
 | `main` default-branch ruleset | Done | Deletion/non-fast-forward blocked, signed commits, strict `quality`, PR rule, no bypass |
-| Wildcard fixture/tag rulesets | Done | Active rulesets for fixture branches (`29696605`), `e2e/*` (`29696604`), and `*-e2e-*` tags (`29696603`); no bypass actors |
-| Canonical fixture branches | In progress | Pre-v1 SHA-pinned bootstrap branches live for `single-image` and `app`, pinned to `c23a0b1`; cleanup PRs #8/#9 merged; final cleaned protected-branch runs passed quality through verify (`50044164096`) and quality, secret-scan, build, scan with minimal permissions (`50044079777`); remaining fixtures planned; promote to `@v1` after platform `v1` |
+| Wildcard fixture/tag rulesets | Done | Active rulesets for quality-passing fixture branches (`29696605`), quality-negative companion (`29859092`), `e2e/*` (`29696604`), and `*-e2e-*` tags (`29696603`); no bypass actors |
+| Canonical fixture branches | In progress | All ten pre-v1 SHA-pinned bootstrap roots are live at `bb3bdef4`; branch runs validate positive and intended-negative jobs; promote to `@v1` after platform `v1` |
 | `ci-gates` `self-test` harness | Planned | External platform work |
-| Live protected-tag E2E and consumer verification | Planned | Blocked by fixture branches and rulesets |
+| Live protected-tag E2E and consumer verification | In progress | `positive-vex` run `50187635427` passed quality through publish and retained its four artifacts; `negative-consumer-verify` run `50187635405` passed the pipeline and failed independent `verify` with `consumer-verify-results`; `single-image` independent-verification success remains pending |
 | `linux-x64` / `linux-arm64` execution matrix | Planned | Lockfile covers both architectures |
 | `multi-image` fixture | Deferred | Until platform supports per-target artifacts and multi-target outputs |
 
@@ -38,20 +38,21 @@ live in [`.agent/decisions/`](../.agent/decisions/README.md).
       pushes, requiring signed commits, `quality`, and pull requests.
 - [x] Metadata validation checks manifest schema, lockfile sync, spelling, and
       workflows.
-- [ ] Canonical fixture branches exist for the v1 fixture set and match
-      `fixtures.json` (bootstrap `single-image` and `app` created pre-v1; full set
-      and `@v1` promotion pending).
+- [x] Canonical fixture branches exist for the v1 fixture set and match
+      `fixtures.json` as pre-v1 bootstrap branches pinned to platform
+      `bb3bdef4` (promotion to `@v1` remains pending the platform release).
 - [x] Wildcard rulesets protect canonical branches, `e2e/*`, and E2E tag
-      patterns.
+      patterns, including the zero-bypass quality-negative companion.
 - [ ] `ci-gates` self-test dispatches fixtures, creates unique protected E2E
       tags, and asserts exact per-job conclusions and artifacts.
-- [ ] `single-image` completes build → image → scan → attest → verify → publish
-      → independent consumer verification. Protected-branch build-through-verify
-      passed at bootstrap; protected-tag publish and independent verification
-      remain pending.
-- [ ] Every negative fixture fails in the intended gate after upstream jobs pass.
-- [ ] A PR-triggered fixture run exercises `BASE_SHA..HEAD_SHA` scanning and
-      commit validation.
+- [ ] Every v1 fixture completes the protected-tag release path and independent
+      consumer-verify outcome. `positive-vex` and `negative-consumer-verify` are
+      validated; `single-image` build → image → scan → attest → verify → publish
+      → independent verification succeeds remains pending.
+- [x] Every negative fixture fails in the intended gate after upstream jobs
+      pass, and negative consumer verification retains its failure artifact.
+- [x] A PR-triggered fixture run exercises `BASE_SHA..HEAD_SHA` scanning and
+      commit validation (bootstrap and pin-update PRs; see fixture PR history).
 - [ ] Clean and warm `linux-x64`/`linux-arm64` fixture runs produce consistent
       results.
 - [ ] No fixture or self-test path weakens a platform gate or ruleset.

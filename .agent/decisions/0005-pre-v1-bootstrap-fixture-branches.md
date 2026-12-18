@@ -32,11 +32,16 @@ lets the self-test harness exercise fixture content before v1.
 - Bootstrap fixture branches pin both the `ci-gates` baseline include and every
   reusable workflow to the same full 40-character `ci-gates` commit SHA. They
   never use `@main`, floating tags, or branch refs.
-- Bootstrap branches are complete consumer roots and remain protected by the
-  existing `fixture-branches-ruleset` (signed commits, pull requests, strict
-  required consumer check `ci / quality / quality`, no bypass actors). The
-  `main` metadata branch keeps its own required `quality` check; fixture branches
-  run the consumer workflow, whose check context is `ci / quality / quality`.
+- Bootstrap branches are complete consumer roots. Quality-passing branches
+  remain protected by `fixture-branches-ruleset` (signed commits, pull requests,
+  strict required consumer check `ci / quality / quality`, no bypass actors).
+  The intentionally quality-failing `negative-contract`, `negative-pin`, and
+  `negative-lock` branches are protected by the zero-bypass
+  `quality-negative-fixture-branches-ruleset`, which keeps signed commits, pull
+  requests, deletion and force-push blocks but omits the passing check
+  (ADR-0006). The `main` metadata branch keeps its own required `quality` check;
+  quality-passing fixture branches run the consumer workflow, whose check
+  context is `ci / quality / quality`.
 - Non-container bootstrap fixtures call `pipeline-noncontainer.yml` with only
   `actions: read`, `contents: read`, and `security-events: write`; container
   bootstrap fixtures call `pipeline.yml` with the container write scopes
