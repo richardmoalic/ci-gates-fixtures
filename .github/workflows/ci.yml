@@ -2,31 +2,16 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [negative-secret]
   workflow_dispatch:
 permissions: {}
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  quality:
-    name: quality
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+  ci:
     permissions:
+      actions: read
       contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install locked tools
-        run: ./bin/mise install --locked
-      - name: Check lockfile
-        run: ./bin/mise lock --check
-      - name: Validate fixture manifest
-        run: ./bin/mise run fixtures:check
-      - name: Check spelling
-        run: ./bin/mise run lint:typos
-      - name: Lint workflows
-        run: ./bin/mise run lint:actionlint -- .github/workflows/*.yml
+      security-events: write
+    uses: richardmoalic/ci-gates/.github/workflows/pipeline-noncontainer.yml@01abab37609d4263ccfd7278e4619d88f4bb7d78
