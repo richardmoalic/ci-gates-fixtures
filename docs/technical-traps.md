@@ -210,6 +210,19 @@ ruleset to work around a trap.
   the fixed platform commit; do not exempt the synthetic secret from
   `gitleaks` or weaken the scan.
 
+## 22. Pull-request fixture branches conflict with metadata `main`
+
+- **Symptom:** a self-test PR for `app` or another non-container fixture has no
+  `pull_request` workflow run, and GitHub reports the PR as `CONFLICTING`.
+- **Cause:** the ephemeral branch was created from the canonical fixture branch,
+  which diverged from metadata `main`; both own `.github/workflows/ci.yml` with
+  different contents, so the PR cannot be merged. GitHub suppresses
+  `pull_request` workflow runs while a merge conflict exists.
+- **Fix:** create PR-triggered ephemeral branches from metadata `main`, overlay
+  the fixture root tree, rewrite the candidate pins, and commit once. Keep
+  normal branch protection; do not use `pull_request_target` or disable checks
+  to force a run.
+
 ## Related documents
 
 - [`architecture.md`](architecture.md)

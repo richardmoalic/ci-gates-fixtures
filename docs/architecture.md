@@ -215,8 +215,10 @@ resolves to the expected ephemeral ruleset.
 
 The `ci-gates` self-test credential is scoped to this repository only:
 `contents: write` and `pull_requests: write` to create ephemeral branches and
-PR-triggered checks, plus `actions: read` to observe runs. Fork PRs to
-`ci-gates` skip remote fixture dispatch and remain gated by platform self-CI.
+PR-triggered checks, `actions: write` to dispatch fixtures and observe runs,
+and `workflows: write` to push branch commits that modify
+`.github/workflows/ci.yml`, plus metadata read. Fork PRs to `ci-gates` skip
+remote fixture dispatch and remain gated by platform self-CI.
 
 ## 6. Tooling and metadata CI
 
