@@ -70,5 +70,10 @@ fixtures call `pipeline.yml`.
 
 The repository must be public so GitHub rulesets make `github.ref_protected`
 true. Protect canonical fixture branches, `e2e/*`, and the E2E tag patterns
-with wildcard rulesets. Never weaken `pin-lint`, `commit-lint`, or write-once
+with wildcard rulesets. Quality-passing fixture branches require signed commits,
+a pull request, and the passing `ci / quality / quality` check. The three
+intentionally quality-failing branches (`negative-contract`, `negative-pin`,
+`negative-lock`) use a zero-bypass companion ruleset that keeps signed commits,
+pull requests, deletion, and non-fast-forward protection while omitting the
+passing check (ADR-0006). Never weaken `pin-lint`, `commit-lint`, or write-once
 tag rules to make a fixture run pass.

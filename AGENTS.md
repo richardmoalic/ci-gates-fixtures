@@ -73,6 +73,9 @@ committed wrapper and baseline include.
 2. Create the fixture branch and replace repository metadata with the consumer
    root files. Before `v1`, create it as a SHA-pinned bootstrap branch with
    `bootstrap` status; after `v1`, pin `@v1`/`?ref=v1` with `active` status.
-3. Keep the fixture branch protected by the fixture-branch ruleset.
+3. Keep the fixture branch protected by the appropriate zero-bypass
+   fixture-branch ruleset; quality-negative branches (`negative-contract`,
+   `negative-pin`, `negative-lock`) use the companion ruleset that omits only
+   the passing quality check (ADR-0006).
 4. Add the fixture to the self-test harness in `ci-gates` and verify exact
    per-job conclusions and artifacts.

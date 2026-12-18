@@ -159,7 +159,9 @@ ruleset to work around a trap.
   ruleset must require the consumer check context.
 - **Fix:** keep `quality` required on `main` and require
   `ci / quality / quality` on `fixture-branches-ruleset`. Do not add a fake
-  metadata check to fixture branches to satisfy the wrong context.
+  metadata check to fixture branches to satisfy the wrong context. The three
+  intentionally quality-failing branches use the separate zero-bypass
+  companion ruleset that omits only that required check (ADR-0006).
 
 ## 18. Non-container callers fail at startup on container permissions
 
@@ -192,6 +194,21 @@ ruleset to work around a trap.
   and keep only the consumer root (`ci.yml`, `mise.toml`, `mise.lock`,
   `bin/mise`, source, and optional image/VEX files). Keep the manifest and
   metadata linting on `main`.
+
+## 21. A synthetic secret on one branch fails unrelated fixture branches
+
+- **Symptom:** after adding `negative-secret`, `secret-scan` fails on
+  `positive-vex`, `negative-cve`, and other branches in the same repository,
+  even though their checked-out histories do not contain the secret.
+- **Cause:** `actions/checkout` with `fetch-depth: 0` fetches every branch in
+  the repository, and a bare `gitleaks git` history scan walks every ref in the
+  clone. The intentional secret commit is reachable from `negative-secret`, so
+  every branch scan sees it.
+- **Fix:** platform commit `bb3bdef4` scopes bare full-history scans to
+  `--log-opts=HEAD` (platform trap #41); PR runs keep explicit
+  `BASE_SHA..HEAD_SHA` ranges. Keep every canonical fixture branch pinned to
+  the fixed platform commit; do not exempt the synthetic secret from
+  `gitleaks` or weaken the scan.
 
 ## Related documents
 

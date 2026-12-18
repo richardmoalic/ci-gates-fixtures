@@ -21,10 +21,10 @@ failing for the intended reason.
 | Layer | What | Runs |
 |---|---|---|
 | Metadata validation | `fixtures.json` shape, lockfile sync, spelling, workflow lint | Every PR and push to `main` |
-| Fixture pipeline E2E | A complete consumer branch through `ci-gates` `pipeline.yml` (container) or `pipeline-noncontainer.yml` (minimal-permission non-container) | PR / protected branch / tag dispatch (bootstrap `app` and `single-image` live; full harness planned) |
-| Negative security/policy | Missing task, floating pin, lock drift, secret leak, unexempted CVE, invalid VEX, bad verification inputs | Fixture branches and self-test (planned) |
+| Fixture pipeline E2E | A complete consumer branch through `ci-gates` `pipeline.yml` (container) or `pipeline-noncontainer.yml` (minimal-permission non-container) | PR / protected branch / tag dispatch (all ten canonical bootstrap branches live; `ci-gates` harness planned) |
+| Negative security/policy | Missing task, floating pin, lock drift, secret leak, unexempted CVE, invalid VEX, bad verification inputs | Live fixture branches; full self-test harness planned |
 | Self-test assertions | Exact per-job conclusions and artifacts from `fixtures.json` | `ci-gates` PR and release tags (planned) |
-| Release E2E | Protected tag promotion and independent `consumer-verify.yml` | Release candidate runs (planned) |
+| Release E2E | Protected tag promotion and independent `consumer-verify.yml` | Validated for `positive-vex` and `negative-consumer-verify`; `single-image` success verification pending |
 | Portability | Locked installs across `linux-x64` and `linux-arm64` with clean and warm caches | Platform self-test (planned) |
 
 ## 3. Metadata validation
@@ -108,6 +108,11 @@ The `ci-gates` self-test must assert against `fixtures.json`:
   independent verification. Tags must be OCI-valid; no `/` is allowed.
 - Wildcard rulesets must cover canonical branches, `e2e/*`, and E2E tag
   patterns before live E2E runs. `main` protection alone is not enough.
+- Quality-negative branches (`negative-contract`, `negative-pin`,
+  `negative-lock`) use the zero-bypass companion ruleset that keeps signed
+  commits, pull requests, deletion, and non-fast-forward protection while
+  omitting the passing `ci / quality / quality` check (ADR-0006). The quality
+  job still runs and must fail for the asserted reason.
 - A PR-triggered fixture flow covers `BASE_SHA..HEAD_SHA` scanning and commit
   validation; branch dispatch does not cover those paths.
 - Fork PRs to `ci-gates` skip remote fixture dispatch because they cannot
@@ -141,10 +146,10 @@ The `ci-gates` self-test must assert against `fixtures.json`:
 | Layer | Current state |
 |---|---|
 | Metadata CI, lockfile, manifest, spelling, workflow lint | Implemented on `main` |
-| Canonical fixture branches | Pre-v1 bootstrap branches live for `single-image` and `app`, both pinned to `c23a0b1`; cleanup PRs #8/#9 merged; final cleaned protected-branch runs passed quality through verify (`50044164096`) and quality, secret-scan, build, scan with minimal permissions (`50044079777`); remaining fixtures planned; promoted to `active` after `v1` |
-| Negative fixtures | Planned |
-| Self-test harness in `ci-gates` | Planned |
-| Protected-tag release E2E and consumer verification | Planned |
+| Canonical fixture branches | All ten branches are live as pre-v1 bootstrap roots pinned to `bb3bdef4`; `app` and `single-image` were updated alongside the eight new fixtures; promotion to `active` happens after platform `v1` |
+| Negative fixtures | Live and validated: `negative-contract`/`negative-pin`/`negative-lock` fail `quality`; `negative-secret` fails `secret-scan`; `negative-cve`/`negative-vex` pass upstream jobs and fail `scan`; `negative-consumer-verify` passes the pipeline on a protected tag and fails independent verification |
+| Self-test harness in `ci-gates` | Planned; live validation is currently performed manually |
+| Protected-tag release E2E and consumer verification | `positive-vex` run `50187635427` passed quality through publish and retained all four artifacts; `negative-consumer-verify` run `50187635405` passed the pipeline and failed independent `verify` with `consumer-verify-results` retained |
 | `linux-x64` and `linux-arm64` clean/warm install matrix | Platforms locked; execution matrix planned |
 
 ## Related documents

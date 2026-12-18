@@ -50,7 +50,7 @@
     {
       "id": "positive-vex",
       "branch": "positive-vex",
-      "status": "planned",
+      "status": "bootstrap",
       "kind": "positive",
       "has_image": true,
       "expected_failure": null,
@@ -75,7 +75,7 @@
     {
       "id": "negative-contract",
       "branch": "negative-contract",
-      "status": "planned",
+      "status": "bootstrap",
       "kind": "negative",
       "has_image": false,
       "expected_failure": "quality",
@@ -95,7 +95,7 @@
     {
       "id": "negative-pin",
       "branch": "negative-pin",
-      "status": "planned",
+      "status": "bootstrap",
       "kind": "negative",
       "has_image": false,
       "expected_failure": "quality",
@@ -115,7 +115,7 @@
     {
       "id": "negative-lock",
       "branch": "negative-lock",
-      "status": "planned",
+      "status": "bootstrap",
       "kind": "negative",
       "has_image": false,
       "expected_failure": "quality",
@@ -135,7 +135,7 @@
     {
       "id": "negative-secret",
       "branch": "negative-secret",
-      "status": "planned",
+      "status": "bootstrap",
       "kind": "negative",
       "has_image": false,
       "expected_failure": "secret-scan",
@@ -155,7 +155,7 @@
     {
       "id": "negative-cve",
       "branch": "negative-cve",
-      "status": "planned",
+      "status": "bootstrap",
       "kind": "negative",
       "has_image": true,
       "expected_failure": "scan",
@@ -175,7 +175,7 @@
     {
       "id": "negative-vex",
       "branch": "negative-vex",
-      "status": "planned",
+      "status": "bootstrap",
       "kind": "negative",
       "has_image": true,
       "expected_failure": "scan",
@@ -195,7 +195,7 @@
     {
       "id": "negative-consumer-verify",
       "branch": "negative-consumer-verify",
-      "status": "planned",
+      "status": "bootstrap",
       "kind": "verification",
       "has_image": true,
       "expected_failure": "consumer-verify",

@@ -25,7 +25,7 @@ lint, or write-once tag rules.
 | Asset | Threat (STRIDE) | Control |
 |---|---|---|
 | `main` branch and manifest | Tampering / deletion | Active `main-ruleset`: no force push, no deletion, signed commits, PR + `quality`, no bypass |
-| Fixture and E2E refs | Tampering / spoofing | Active wildcard rulesets: fixture branches require PR/signed/`ci / quality / quality`; `e2e/*` blocks force push; `*-e2e-*` tags block deletion/update |
+| Fixture and E2E refs | Tampering / spoofing | Active wildcard rulesets: quality-passing fixture branches require PR/signed/`ci / quality / quality`; quality-negative fixtures require PR/signed without the passing check; `e2e/*` blocks force push; `*-e2e-*` tags block deletion/update |
 | Platform baseline and tooling | Tampering | Pinned `git::` include, committed `bin/mise`, four-platform `mise.lock`, no hardcoded tools |
 | Fixture workflow definitions | Tampering | SHA-pinned actions, digest-pinned images, platform `pin-lint` |
 | Self-test dispatch credential | Elevation / disclosure | Repository-scoped credential with minimum scopes; fork PRs skip remote dispatch |
@@ -69,10 +69,18 @@ The active `main-ruleset` (`29690451`) enforces:
 Active wildcard rulesets cover fixture refs, all with zero bypass actors:
 
 - `fixture-branches-ruleset` (`29696605`) protects `app`, `single-image`,
-  `positive-vex`, and `negative-*` branches with deletion and force-push blocks,
+  `positive-vex`, `negative-secret`, `negative-cve`, `negative-vex`, and
+  `negative-consumer-verify` branches (the `negative-*` include pattern minus
+  the three quality-negative exclusions) with deletion and force-push blocks,
   required signed commits, required pull requests restricted to `squash` and
   `rebase`, and strict required consumer check `ci / quality / quality`. The
   metadata `main` ruleset separately requires `quality`.
+- `quality-negative-fixture-branches-ruleset` (`29859092`) protects
+  `negative-contract`, `negative-pin`, and `negative-lock` with deletion and
+  force-push blocks, required signed commits, and required pull requests
+  restricted to `squash` and `rebase`, with zero bypass actors. It omits the
+  required status check because these fixtures intentionally fail `quality`;
+  the check still runs and fails as the asserted verdict (local ADR-0006).
 - `e2e-branches-ruleset` (`29696604`) protects `e2e/*` and nested
   `e2e/<run-id>/<fixture>` branches with a non-fast-forward block. Ephemeral
   branches intentionally allow deletion so the harness can clean up after a run.
@@ -173,4 +181,5 @@ reviewed.
 - [`testing.md`](testing.md)
 - [`technical-traps.md`](technical-traps.md)
 - [`ci-gates` security requirements](https://github.com/richardmoalic/ci-gates/blob/main/docs/security.md)
+- Local ADR-0006: quality-negative fixture branch protection
 - `ci-gates` ADR-0006, ADR-0007, ADR-0014, ADR-0015
