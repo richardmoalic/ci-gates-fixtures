@@ -135,12 +135,15 @@ token or equivalent fine-grained credential limited to
 `richardmoalic/ci-gates-fixtures`:
 
 - `contents: write` — create/delete ephemeral branches and push tags;
-- `pull_requests: write` — open PR-triggered fixture checks when required;
-- `actions: read` — observe workflow conclusions and artifacts.
+- `pull_requests: write` — open and close PR-triggered fixture checks;
+- `actions: write` — dispatch `workflow_dispatch` fixtures and observe run
+  conclusions and artifacts (`actions: write` includes read);
+- `workflows: write` — push ephemeral commits that rewrite
+  `.github/workflows/ci.yml` to the candidate `ci-gates` SHA.
 
-The credential must not be available to fork PRs and must not grant
-administration/ruleset mutation privileges. Protection changes stay manual and
-reviewed.
+GitHub also requires metadata read for fine-grained credentials. The credential
+must not be available to fork PRs and must not grant ruleset or repository
+administration privileges. Protection changes stay manual and reviewed.
 
 ### 3.7 Gate integrity and assertion integrity
 

@@ -48,11 +48,19 @@ verification behavior without mutating repository protection settings.
 ## Consequences
 
 - The `ci-gates` self-test needs a narrowly scoped credential with
-  `contents: write`, `pull_requests: write`, and `actions: read` on
-  `ci-gates-fixtures` only.
+  `contents: write`, `pull_requests: write`, `actions: write`, and
+  `workflows: write` on `ci-gates-fixtures` only, plus metadata read.
 - Canonical fixture branches wait for the platform `v1` release; bootstrap
   metadata uses a full SHA while no release tag exists.
 - Ruleset coverage is a prerequisite for E2E runs; if a ref is unprotected,
   `attest`, `verify`, and `publish` skip and the harness must fail the run.
 - Ephemeral branches and tags require periodic cleanup without deleting active
   canonical fixtures.
+
+## Amendment (2026-12-18)
+
+The credential scope is corrected to require `actions: write` (dispatch plus
+run observation) and `workflows: write` (push ephemeral commits that rewrite
+`.github/workflows/ci.yml`) in addition to `contents: write` and
+`pull_requests: write`, plus metadata read. The credential remains scoped to
+`ci-gates-fixtures` with no ruleset or repository-administration permission.
