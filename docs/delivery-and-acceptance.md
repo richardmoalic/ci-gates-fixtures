@@ -26,7 +26,7 @@ live in [`.agent/decisions/`](../.agent/decisions/README.md).
 | Wildcard fixture/tag rulesets | Done | Active rulesets for quality-passing fixture branches (`29696605`), quality-negative companion (`29859092`), `e2e/*` (`29696604`), and `*-e2e-*` tags (`29696603`); no bypass actors |
 | Canonical fixture branches | In progress | All ten pre-v1 SHA-pinned bootstrap roots are live at `bb3bdef4`; branch runs validate positive and intended-negative jobs; promote to `@v1` after platform `v1` |
 | `ci-gates` `self-test` harness | Planned | External platform work |
-| Live protected-tag E2E and consumer verification | In progress | `positive-vex` run `50187635427` passed quality through publish and retained its four artifacts; `negative-consumer-verify` run `50187635405` passed the pipeline and failed independent `verify` with `consumer-verify-results`; `single-image` independent-verification success remains pending |
+| Live protected-tag E2E and consumer verification | Done | `single-image` run `50190151125` passed quality through publish plus independent `verify` with all five artifacts; `positive-vex` run `50187635427` passed quality through publish and retained its four artifacts; `negative-consumer-verify` run `50187635405` passed the pipeline and failed independent `verify` with `consumer-verify-results` |
 | `linux-x64` / `linux-arm64` execution matrix | Planned | Lockfile covers both architectures |
 | `multi-image` fixture | Deferred | Until platform supports per-target artifacts and multi-target outputs |
 
@@ -45,10 +45,10 @@ live in [`.agent/decisions/`](../.agent/decisions/README.md).
       patterns, including the zero-bypass quality-negative companion.
 - [ ] `ci-gates` self-test dispatches fixtures, creates unique protected E2E
       tags, and asserts exact per-job conclusions and artifacts.
-- [ ] Every v1 fixture completes the protected-tag release path and independent
-      consumer-verify outcome. `positive-vex` and `negative-consumer-verify` are
-      validated; `single-image` build → image → scan → attest → verify → publish
-      → independent verification succeeds remains pending.
+- [x] Every v1 fixture completes the protected-tag release path and independent
+      consumer-verify outcome. `single-image` run `50190151125`, `positive-vex`
+      run `50187635427`, and `negative-consumer-verify` run `50187635405` are
+      validated; negative verification retains its failure artifact.
 - [x] Every negative fixture fails in the intended gate after upstream jobs
       pass, and negative consumer verification retains its failure artifact.
 - [x] A PR-triggered fixture run exercises `BASE_SHA..HEAD_SHA` scanning and
@@ -81,8 +81,8 @@ Before declaring fixture support ready for `ci-gates` v1 validation:
 
 - [x] `ci-gates-fixtures` has active wildcard rulesets for all fixture refs and
       E2E tags.
-- [ ] `single-image` has passed the full live release path at least once on a
-      protected tag using a real protected `ci-gates` ref.
+- [x] `single-image` has passed the full live release path at least once on a
+      protected tag using a real protected `ci-gates` ref (`50190151125`).
 - [ ] A candidate SHA branch has passed E2E, proving unmerged platform commits
       are testable.
 - [ ] Positive and negative consumer verification outcomes are asserted.

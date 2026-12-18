@@ -263,7 +263,7 @@ a run pass.
 | Canonical fixture branches | All ten canonical branches are live as pre-v1 SHA-pinned bootstrap roots at `bb3bdef4`; `app`, `single-image`, and the eight new fixtures were validated live; promote to `@v1`/`?ref=v1` after platform `v1` |
 | Wildcard rulesets for fixture branches, `e2e/*`, and E2E tags | Implemented; `fixture-branches-ruleset` (`29696605`) requires `ci / quality / quality`; `quality-negative-fixture-branches-ruleset` (`29859092`) keeps integrity rules and omits the passing check; `e2e/*` and tag rulesets active |
 | `ci-gates` `self-test` harness integration | Planned in `ci-gates` |
-| Live protected-tag E2E | Validated on `positive-vex` (full pipeline including publish; `50187635427`) and `negative-consumer-verify` (pipeline passes, independent verify fails; `50187635405`); `single-image` independent-verification success remains pending |
+| Live protected-tag E2E | Validated on `single-image` (all pipeline stages through publish plus independent `verify`; run `50190151125`, five artifacts), `positive-vex` (full pipeline including publish; `50187635427`), and `negative-consumer-verify` (pipeline passes, independent verify fails; `50187635405`) |
 | Negative fixtures and independent verification failures | Branch runs validate the intended gates and artifacts; `negative-consumer-verify` retains `consumer-verify-results` |
 | `multi-image` fixture | Deferred until platform artifact isolation lands |
 

@@ -24,7 +24,7 @@ failing for the intended reason.
 | Fixture pipeline E2E | A complete consumer branch through `ci-gates` `pipeline.yml` (container) or `pipeline-noncontainer.yml` (minimal-permission non-container) | PR / protected branch / tag dispatch (all ten canonical bootstrap branches live; `ci-gates` harness planned) |
 | Negative security/policy | Missing task, floating pin, lock drift, secret leak, unexempted CVE, invalid VEX, bad verification inputs | Live fixture branches; full self-test harness planned |
 | Self-test assertions | Exact per-job conclusions and artifacts from `fixtures.json` | `ci-gates` PR and release tags (planned) |
-| Release E2E | Protected tag promotion and independent `consumer-verify.yml` | Validated for `positive-vex` and `negative-consumer-verify`; `single-image` success verification pending |
+| Release E2E | Protected tag promotion and independent `consumer-verify.yml` | Validated for `single-image` (all jobs succeed with five artifacts) and `positive-vex`; negative verification validated for `negative-consumer-verify` |
 | Portability | Locked installs across `linux-x64` and `linux-arm64` with clean and warm caches | Platform self-test (planned) |
 
 ## 3. Metadata validation
@@ -61,7 +61,7 @@ metadata `mise.toml` includes and workflow actions are pinned.
 | Fixture | Shape | Expected outcome | Primary assertion |
 |---|---|---|---|
 | `app` | Non-container app calling `pipeline-noncontainer.yml` with minimal permissions | quality, secret-scan, build, scan pass; image, attest, verify, publish absent/skipped | No `packages` or `id-token` permissions requested; scan gate passes |
-| `single-image` | One container image calling `pipeline.yml` + same-run `consumer-verify.yml` | Full pipeline and verification pass | Build → image → SBOM/scan → attest → verify → publish digest → independent verify; protected-branch build-through-verify passed at bootstrap |
+| `single-image` | One container image calling `pipeline.yml` + same-run `consumer-verify.yml` | Full pipeline and verification pass | Build → image → SBOM/scan → attest → verify → publish digest → independent verify; protected-tag run `50190151125` passed all jobs with `scan-results`, `attest-results`, `verify-results`, `publish-results`, and `consumer-verify-results` |
 | `positive-vex` | Image with known fixed HIGH/CRITICAL CVE and valid `.vex/vex.json` | Pipeline passes | Matching `not_affected` statement suppresses the finding and is summarized |
 | `negative-contract` | Missing `ci:test` | `quality` fails; later jobs skip | Explicit contract error names the task |
 | `negative-pin` | Floating action / `:latest` / unpinned include | `quality` fails; later jobs skip | `pin-lint` blocks the input |
@@ -149,7 +149,7 @@ The `ci-gates` self-test must assert against `fixtures.json`:
 | Canonical fixture branches | All ten branches are live as pre-v1 bootstrap roots pinned to `bb3bdef4`; `app` and `single-image` were updated alongside the eight new fixtures; promotion to `active` happens after platform `v1` |
 | Negative fixtures | Live and validated: `negative-contract`/`negative-pin`/`negative-lock` fail `quality`; `negative-secret` fails `secret-scan`; `negative-cve`/`negative-vex` pass upstream jobs and fail `scan`; `negative-consumer-verify` passes the pipeline on a protected tag and fails independent verification |
 | Self-test harness in `ci-gates` | Planned; live validation is currently performed manually |
-| Protected-tag release E2E and consumer verification | `positive-vex` run `50187635427` passed quality through publish and retained all four artifacts; `negative-consumer-verify` run `50187635405` passed the pipeline and failed independent `verify` with `consumer-verify-results` retained |
+| Protected-tag release E2E and consumer verification | `single-image` run `50190151125` passed quality through publish plus independent `verify` with all five artifacts; `positive-vex` run `50187635427` passed quality through publish and retained all four artifacts; `negative-consumer-verify` run `50187635405` passed the pipeline and failed independent `verify` with `consumer-verify-results` retained |
 | `linux-x64` and `linux-arm64` clean/warm install matrix | Platforms locked; execution matrix planned |
 
 ## Related documents
