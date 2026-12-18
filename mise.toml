@@ -1,6 +1,6 @@
 # Consumer root for the ci-gates negative-consumer-verify fixture branch (bootstrap phase).
 include = [
-  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=bb3bdef4ba96c8da9f72c3ea0baa3f86a5ff5db8",
+  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=5fb296e798d29c77ce8331f5a339267810ff83f2",
 ]
 
 [settings]
