@@ -23,10 +23,8 @@ live in [`docs/PRD.md`](docs/PRD.md), with the full project docs in
    `mise.lock`, `bin/mise`, source, and optional `Dockerfile`/`.vex` policy.
 4. Use Conventional Commits and signed commits.
 5. Pin reusable workflows and baseline includes to `@v1`/`?ref=v1` on canonical
-   fixture branches once `v1` exists. Before `v1`, bootstrap fixture branches
-   use full 40-character `ci-gates` SHA refs and `bootstrap` manifest status
-   (ADR-0005); ephemeral `e2e/*` branches also use full 40-character SHAs. Never
-   use `@main` or floating tags.
+   fixture branches and the metadata branch. Ephemeral `e2e/*` branches use full
+   40-character `ci-gates` SHAs. Never use `@main` or floating tags.
 6. Keep `fixtures.json` and fixture branches in sync. Update the manifest when a
    fixture changes expected jobs, artifacts, or status.
 7. Never weaken `pin-lint`, `commit-lint`, `publish` write-once tags, or any
@@ -71,8 +69,8 @@ committed wrapper and baseline include.
 
 1. Update `fixtures.json` on a PR to `main`.
 2. Create the fixture branch and replace repository metadata with the consumer
-   root files. Before `v1`, create it as a SHA-pinned bootstrap branch with
-   `bootstrap` status; after `v1`, pin `@v1`/`?ref=v1` with `active` status.
+   root files. Pin `@v1`/`?ref=v1` and use `active` status; pre-v1 bootstrap
+   branches on full SHAs are historical (ADR-0005).
 3. Keep the fixture branch protected by the appropriate zero-bypass
    fixture-branch ruleset; quality-negative branches (`negative-contract`,
    `negative-pin`, `negative-lock`) use the companion ruleset that omits only

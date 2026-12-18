@@ -1,6 +1,6 @@
 # ADR-0005: Pre-v1 SHA-pinned bootstrap fixture branches
 
-- Status: Accepted
+- Status: Accepted (bootstrap phase completed 2026-12-18)
 - Date: 2026-12-16
 - Amends: ADR-0002, ADR-0003
 
@@ -88,3 +88,15 @@ is a small, reviewable pin/lockfile update after release.
   write-once tags, or any platform security gate.
 - After v1, the canonical baseline remains the `@v1` branches; bootstrap pins
   must not linger as active fixtures.
+
+## Promotion completion (2026-12-18)
+
+`ci-gates` released `v1.0.0` from `01abab37609d4263ccfd7278e4619d88f4bb7d78`
+with signed `v1.0.0` and moving `v1` tags. All ten bootstrap fixture branches
+were promoted to `?ref=v1`/`@v1` through reviewed pull requests #63–#72 and
+`fixtures.json` marks every fixture `active`. Promotion preserved the
+intentionally failing negatives (`negative-pin` keeps its floating probe action;
+`negative-lock` keeps its stale lockfile). Canonical protected-branch runs
+confirmed the positive baselines and intended negative gates, and `ci-gates`
+self-test runs `50326032849` (PR at `5fb296e`) and `50334194461` (post-release)
+asserted all ten fixtures.

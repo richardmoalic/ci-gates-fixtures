@@ -2,7 +2,7 @@
 # Shared baseline tools come from ci-gates (ADR-0004).
 # Fixtures live on separate branches; main is not a consumer root (ADR-0001).
 include = [
-  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=bb3bdef4ba96c8da9f72c3ea0baa3f86a5ff5db8",
+  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=v1",
 ]
 
 [settings]
