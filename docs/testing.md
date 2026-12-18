@@ -21,11 +21,11 @@ failing for the intended reason.
 | Layer | What | Runs |
 |---|---|---|
 | Metadata validation | `fixtures.json` shape, lockfile sync, spelling, workflow lint | Every PR and push to `main` |
-| Fixture pipeline E2E | A complete consumer branch through `ci-gates` `pipeline.yml` (container) or `pipeline-noncontainer.yml` (minimal-permission non-container) | PR / protected branch / tag dispatch (all ten canonical bootstrap branches live; `ci-gates` harness planned) |
-| Negative security/policy | Missing task, floating pin, lock drift, secret leak, unexempted CVE, invalid VEX, bad verification inputs | Live fixture branches; full self-test harness planned |
-| Self-test assertions | Exact per-job conclusions and artifacts from `fixtures.json` | `ci-gates` PR and release tags (planned) |
-| Release E2E | Protected tag promotion and independent `consumer-verify.yml` | Validated for `single-image` (all jobs succeed with five artifacts) and `positive-vex`; negative verification validated for `negative-consumer-verify` |
-| Portability | Locked installs across `linux-x64` and `linux-arm64` with clean and warm caches | Platform self-test (planned) |
+| Fixture pipeline E2E | A complete consumer branch through `ci-gates` `pipeline.yml` (container) or `pipeline-noncontainer.yml` (minimal-permission non-container) | PR / protected branch / tag dispatch; all ten canonical `active` branches live at `@v1`/`?ref=v1`; `ci-gates` self-test runs on trusted PRs and `v*` tags |
+| Negative security/policy | Missing task, floating pin, lock drift, secret leak, unexempted CVE, invalid VEX, bad verification inputs | Live fixture branches; full self-test harness run `50326032849` on PR and `50334194461` on `v1.0.0` |
+| Self-test assertions | Exact per-job conclusions and artifacts from `fixtures.json` | `ci-gates` PRs and release tags (implemented; live passes above) |
+| Release E2E | Protected tag promotion and independent `consumer-verify.yml` | Validated for `single-image` (all jobs succeed with five artifacts), `positive-vex`, and negative verification for `negative-consumer-verify`; pre-v1 and post-release runs recorded in coverage |
+| Portability | Locked installs across `linux-x64` and `linux-arm64` with clean and warm caches | Platform CI/self-test (planned execution matrix) |
 
 ## 3. Metadata validation
 
@@ -61,7 +61,7 @@ metadata `mise.toml` includes and workflow actions are pinned.
 | Fixture | Shape | Expected outcome | Primary assertion |
 |---|---|---|---|
 | `app` | Non-container app calling `pipeline-noncontainer.yml` with minimal permissions | quality, secret-scan, build, scan pass; image, attest, verify, publish absent/skipped | No `packages` or `id-token` permissions requested; scan gate passes |
-| `single-image` | One container image calling `pipeline.yml` + same-run `consumer-verify.yml` | Full pipeline and verification pass | Build → image → SBOM/scan → attest → verify → publish digest → independent verify; protected-tag run `50190151125` passed all jobs with `scan-results`, `attest-results`, `verify-results`, `publish-results`, and `consumer-verify-results` |
+| `single-image` | One container image calling `pipeline.yml` + same-run `consumer-verify.yml` | Full pipeline and verification pass | Build → image → SBOM/scan → attest → verify → publish digest → independent verify; protected-tag run `50190151125` passed all jobs with `scan-results`, `attest-results`, `verify-results`, `publish-results`, and `consumer-verify-results`; after promotion to `@v1`, canonical branch run `50341401433` passed through `verify` |
 | `positive-vex` | Image with known fixed HIGH/CRITICAL CVE and valid `.vex/vex.json` | Pipeline passes | Matching `not_affected` statement suppresses the finding and is summarized |
 | `negative-contract` | Missing `ci:test` | `quality` fails; later jobs skip | Explicit contract error names the task |
 | `negative-pin` | Floating action / `:latest` / unpinned include | `quality` fails; later jobs skip | `pin-lint` blocks the input |
@@ -97,10 +97,9 @@ The `ci-gates` self-test must assert against `fixtures.json`:
 
 ## 6. Fixture execution rules
 
-- Canonical branches pin `@v1`/`?ref=v1` once `v1` exists. Before v1,
-  canonical-named bootstrap branches pin the full 40-character `ci-gates` commit
-  SHA, are marked `bootstrap` in `fixtures.json`, and are promoted by reviewed
-  PR after release (ADR-0005).
+- Canonical branches and the metadata branch pin `@v1`/`?ref=v1` and use
+  `active` status; all ten bootstrap branches were promoted by reviewed PR
+  after the `v1.0.0` release (ADR-0005).
 - Ephemeral branches are named `e2e/<run-id>/<fixture>`, rewrite platform pins
   to the full 40-character `ci-gates` commit SHA, and contain Conventional
   Commit messages.
@@ -146,10 +145,10 @@ The `ci-gates` self-test must assert against `fixtures.json`:
 | Layer | Current state |
 |---|---|
 | Metadata CI, lockfile, manifest, spelling, workflow lint | Implemented on `main` |
-| Canonical fixture branches | All ten branches are live as pre-v1 bootstrap roots pinned to `bb3bdef4`; `app` and `single-image` were updated alongside the eight new fixtures; promotion to `active` happens after platform `v1` |
-| Negative fixtures | Live and validated: `negative-contract`/`negative-pin`/`negative-lock` fail `quality`; `negative-secret` fails `secret-scan`; `negative-cve`/`negative-vex` pass upstream jobs and fail `scan`; `negative-consumer-verify` passes the pipeline on a protected tag and fails independent verification |
-| Self-test harness in `ci-gates` | Planned; live validation is currently performed manually |
-| Protected-tag release E2E and consumer verification | `single-image` run `50190151125` passed quality through publish plus independent `verify` with all five artifacts; `positive-vex` run `50187635427` passed quality through publish and retained all four artifacts; `negative-consumer-verify` run `50187635405` passed the pipeline and failed independent `verify` with `consumer-verify-results` retained |
+| Canonical fixture branches | All ten branches are `active` at `@v1`/`?ref=v1` after reviewed promotion PRs #63–#72; canonical branch runs `50338801017` (`app`), `50341401433` (`single-image`), `50341421201` (`positive-vex`), and the seven negative-fixture runs validated the released baseline |
+| Negative fixtures | Live and validated at `@v1`: `negative-contract` (`50341444589`), `negative-pin` (`50341471522`), and `negative-lock` (`50341498759`) fail `quality`; `negative-secret` (`50341637689`) fails `secret-scan`; `negative-cve` (`50341660855`) and `negative-vex` (`50341690331`) pass upstream jobs and fail `scan`; `negative-consumer-verify` passes the pipeline on branch push and fails independent verification on protected E2E tags |
+| Self-test harness in `ci-gates` | Implemented and live: PR run `50326032849` at `5fb296e` and post-release run `50334194461` at `v1.0.0` (`01abab3`) asserted all ten fixtures |
+| Protected-tag release E2E and consumer verification | `single-image` run `50190151125` passed quality through publish plus independent `verify` with all five artifacts; `positive-vex` run `50187635427` passed quality through publish and retained all four artifacts; `negative-consumer-verify` run `50187635405` passed the pipeline and failed independent `verify` with `consumer-verify-results` retained; post-release self-test fixture runs `50334559706`, `50335195725`, and `50337203046` repeated these paths |
 | `linux-x64` and `linux-arm64` clean/warm install matrix | Platforms locked; execution matrix planned |
 
 ## Related documents

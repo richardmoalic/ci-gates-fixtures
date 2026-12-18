@@ -4,7 +4,7 @@
     {
       "id": "app",
       "branch": "app",
-      "status": "bootstrap",
+      "status": "active",
       "kind": "positive",
       "has_image": false,
       "expected_failure": null,
@@ -24,7 +24,7 @@
     {
       "id": "single-image",
       "branch": "single-image",
-      "status": "bootstrap",
+      "status": "active",
       "kind": "positive",
       "has_image": true,
       "expected_failure": null,
@@ -50,7 +50,7 @@
     {
       "id": "positive-vex",
       "branch": "positive-vex",
-      "status": "bootstrap",
+      "status": "active",
       "kind": "positive",
       "has_image": true,
       "expected_failure": null,
@@ -75,7 +75,7 @@
     {
       "id": "negative-contract",
       "branch": "negative-contract",
-      "status": "bootstrap",
+      "status": "active",
       "kind": "negative",
       "has_image": false,
       "expected_failure": "quality",
@@ -95,7 +95,7 @@
     {
       "id": "negative-pin",
       "branch": "negative-pin",
-      "status": "bootstrap",
+      "status": "active",
       "kind": "negative",
       "has_image": false,
       "expected_failure": "quality",
@@ -115,7 +115,7 @@
     {
       "id": "negative-lock",
       "branch": "negative-lock",
-      "status": "bootstrap",
+      "status": "active",
       "kind": "negative",
       "has_image": false,
       "expected_failure": "quality",
@@ -135,7 +135,7 @@
     {
       "id": "negative-secret",
       "branch": "negative-secret",
-      "status": "bootstrap",
+      "status": "active",
       "kind": "negative",
       "has_image": false,
       "expected_failure": "secret-scan",
@@ -155,7 +155,7 @@
     {
       "id": "negative-cve",
       "branch": "negative-cve",
-      "status": "bootstrap",
+      "status": "active",
       "kind": "negative",
       "has_image": true,
       "expected_failure": "scan",
@@ -175,7 +175,7 @@
     {
       "id": "negative-vex",
       "branch": "negative-vex",
-      "status": "bootstrap",
+      "status": "active",
       "kind": "negative",
       "has_image": true,
       "expected_failure": "scan",
@@ -195,7 +195,7 @@
     {
       "id": "negative-consumer-verify",
       "branch": "negative-consumer-verify",
-      "status": "bootstrap",
+      "status": "active",
       "kind": "verification",
       "has_image": true,
       "expected_failure": "consumer-verify",

@@ -95,10 +95,10 @@ require protection so PR rules and signed commits are enforced.
 ### 3.3 Immutable inputs and tooling
 
 - Reusable workflows and actions are pinned: full commit SHAs for third-party
-  actions, protected `@v1` for released canonical fixture platform calls, full
-  `ci-gates` commit SHAs on pre-v1 bootstrap branches, and full `ci-gates`
-  commit SHAs on ephemeral E2E branches. Non-container bootstrap fixtures pin
-  `pipeline-noncontainer.yml`; container fixtures pin `pipeline.yml`.
+  actions, protected `@v1`/`?ref=v1` for released metadata and canonical fixture
+  platform calls, and full `ci-gates` commit SHAs on ephemeral E2E branches.
+  Non-container fixtures pin `pipeline-noncontainer.yml`; container fixtures pin
+  `pipeline.yml`.
 - `mise.toml` includes the `ci-gates` baseline through a pinned `git::` ref.
 - Every branch commits the same `bin/mise` wrapper; tool installation comes from
   the baseline plus lockfile, never from `curl | sh` or `wget | sh`.
@@ -130,8 +130,8 @@ require protection so PR rules and signed commits are enforced.
 
 ### 3.6 Self-test credential scope
 
-The `ci-gates` `self-test` should use a narrowly scoped GitHub App installation
-token or equivalent fine-grained credential limited to
+The `ci-gates` `self-test` harness uses a narrowly scoped GitHub App
+installation token or equivalent fine-grained credential limited to
 `richardmoalic/ci-gates-fixtures`:
 
 - `contents: write` — create/delete ephemeral branches and push tags;
