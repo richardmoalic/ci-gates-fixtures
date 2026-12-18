@@ -61,7 +61,9 @@ fixture set:
   `negative-secret` `50185937947`, `negative-cve` `50185962598`,
   `negative-vex` `50185988857` (rerun attempt 2), `negative-consumer-verify`
   `50187115573`.
-- Protected-tag runs: `positive-vex-e2e-20261218-001` `50187635427` (all
-  pipeline jobs success, four artifacts), `negative-consumer-verify-e2e-20261218-001`
-  `50187635405` (pipeline success through publish; independent `verify` failure,
-  `consumer-verify-results` retained).
+- Protected-tag runs: `single-image-e2e-20261218-001` `50190151125` (all jobs
+  success including independent `verify`, five artifacts), `positive-vex-e2e-20261218-001`
+  `50187635427` (all pipeline jobs success, four artifacts),
+  `negative-consumer-verify-e2e-20261218-001` `50187635405` (pipeline success
+  through publish; independent `verify` failure, `consumer-verify-results`
+  retained).
