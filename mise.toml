@@ -1,40 +1,14 @@
-# Root config for the ci-gates-fixtures metadata branch.
-# Shared baseline tools come from ci-gates (ADR-0004).
-# Fixtures live on separate branches; main is not a consumer root (ADR-0001).
+# Consumer root for the ci-gates negative-contract fixture branch (bootstrap phase).
 include = [
-  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=bb3bdef4ba96c8da9f72c3ea0baa3f86a5ff5db8",
+  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=01abab37609d4263ccfd7278e4619d88f4bb7d78",
 ]
 
 [settings]
 lockfile = true
 lockfile_platforms = ["linux-x64", "linux-arm64", "macos-x64", "macos-arm64"]
 
-[tasks."fixtures:check"]
-description = "Validate the fixture manifest JSON"
-run = '''jq -e '
-  .schema_version == 2 and
-  (.fixtures | type == "array") and
-  (.fixtures | length > 0) and
-  ([.fixtures[].id] | length == (unique | length)) and
-  ([.fixtures[].branch] | length == (unique | length)) and
-  (.fixtures | all(
-    (.status | IN("planned", "bootstrap", "active", "deferred")) and
-    (.kind | IN("positive", "negative", "verification")) and
-    (.expected_jobs | keys == ["attest", "build", "image", "publish", "quality", "scan", "secret-scan", "verify"]) and
-    ([.expected_jobs[]] | all(IN("success", "failure", "skipped"))) and
-    (.expected_consumer_verify | IN("success", "failure", "not_run")) and
-    (.expected_artifacts | type == "array")
-  ))
-' fixtures.json >/dev/null'''
+[tasks."ci:build"]
+description = "Stage the fixture payload"
+run = "mkdir -p dist && cp src/app.txt dist/app.txt"
 
-[tasks."lint:actionlint"]
-description = "Lint GitHub Actions workflows"
-run = "actionlint"
-
-[tasks."lint:typos"]
-description = "Check spelling"
-run = "typos --config _typos.toml"
-
-[tasks."commit:lint"]
-description = "Validate a commit message with cocogitto"
-run = "cog verify --file"
+# ci:test is intentionally missing to exercise the contract gate.
