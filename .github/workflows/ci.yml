@@ -17,7 +17,7 @@ jobs:
       id-token: write
       packages: write
       security-events: write
-    uses: richardmoalic/ci-gates/.github/workflows/pipeline.yml@v1
+    uses: richardmoalic/ci-gates/.github/workflows/pipeline.yml@1d762d7ccf4bf1890f6752a6e56c54bb3e3ba37d
     with:
       image_name: ci-gates-fixtures/negative-consumer-verify
       vex_max_age_days: 3650
@@ -27,7 +27,7 @@ jobs:
     permissions:
       contents: read
       packages: read
-    uses: richardmoalic/ci-gates/.github/workflows/consumer-verify.yml@v1
+    uses: richardmoalic/ci-gates/.github/workflows/consumer-verify.yml@1d762d7ccf4bf1890f6752a6e56c54bb3e3ba37d
     with:
       image_ref: ${{ needs.ci.outputs.image_ref }}
       image_digest: ${{ needs.ci.outputs.published_digest }}

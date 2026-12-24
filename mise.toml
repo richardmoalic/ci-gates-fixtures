@@ -1,6 +1,6 @@
 # Consumer root for the ci-gates negative-consumer-verify fixture branch (v1 baseline).
 include = [
-  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=v1",
+  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=1d762d7ccf4bf1890f6752a6e56c54bb3e3ba37d",
 ]
 
 [settings]
