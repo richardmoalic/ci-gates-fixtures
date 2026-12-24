@@ -1,6 +1,6 @@
 # Consumer root for the ci-gates positive-vex fixture branch (v1 baseline).
 include = [
-  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=v1",
+  "git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=8687dc65b78a14f7aa19d106d71c5d31be2a4cae",
 ]
 
 [settings]
